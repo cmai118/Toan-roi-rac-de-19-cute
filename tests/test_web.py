@@ -1,0 +1,36 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_web_nap_katex() -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    html = response.text
+    assert "katex.min.css" in html
+    assert "auto-render.min.js" in html
+    assert "renderMathInElement" in html
+
+
+def test_web_sua_noi_dung_t3_va_t6() -> None:
+    html = client.get("/").text
+    assert "1 - e^{-\\beta/\\gamma}" not in html
+    assert "\\gamma = 1" in html
+    assert "đảm bảo tham lam đạt $1 - 1/e$" not in html
+    assert "<strong>không</strong> có tính dưới môđun" in html
+    assert "<strong>không</strong> có bảo đảm tỷ lệ xấp xỉ $1 - 1/e$" in html
+
+
+def test_web_ten_mang_tab2_va_trang_thai_reset() -> None:
+    html = client.get("/").text.replace("\r\n", "\n")
+    assert "graph.type = type;" in html
+    assert "const type = graph.type || 'BA';" in html
+    assert "const netType = graph.type || 'BA';" in html
+    assert (
+        "function resetSimulation() {\n"
+        "            stopPlay();\n"
+        "            document.getElementById('sim-status-badge').textContent = "
+        "'Sẵn sàng';"
+    ) in html

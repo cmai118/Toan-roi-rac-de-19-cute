@@ -8,6 +8,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- KaTeX CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -447,7 +451,7 @@
                             <tr class="hover:bg-slate-50">
                                 <td class="px-5 py-3 font-mono font-bold text-blue-700">T3</td>
                                 <td class="px-5 py-3 font-semibold text-slate-900">Ghép nối SIR & Thẩm thấu cạnh</td>
-                                <td class="px-5 py-3">Phân phối kích thước cuối của dịch SIR có thể ghép nối chính xác với bài toán thẩm thấu cạnh (Bond Percolation) có xác suất giữ cạnh $T = 1 - e^{-\beta/\gamma}$ (hoặc $\beta$ ở dạng rời rạc).</td>
+                                <td class="px-5 py-3">Phân phối kích thước cuối của dịch SIR rời rạc khi $\gamma = 1$ có thể ghép nối chính xác với bài toán thẩm thấu cạnh (Bond Percolation) có xác suất giữ cạnh là $\beta$.</td>
                             </tr>
                             <tr class="hover:bg-slate-50">
                                 <td class="px-5 py-3 font-mono font-bold text-blue-700">T4</td>
@@ -461,8 +465,8 @@
                             </tr>
                             <tr class="hover:bg-slate-50">
                                 <td class="px-5 py-3 font-mono font-bold text-blue-700">T6</td>
-                                <td class="px-5 py-3 font-semibold text-slate-900">Ngưỡng dịch $T_c$ & Dưới môđun</td>
-                                <td class="px-5 py-3">Ngưỡng dịch xấp xỉ trường trung bình không đồng nhất $T_c = \frac{\langle k \rangle}{\langle k^2 \rangle - \langle k \rangle}$. Trên mạng phi tỷ lệ BA, $\langle k^2 \rangle \to \infty \implies T_c \to 0$. Hàm mục tiêu số ca cứu được có tính đơn điệu và dưới môđun xấp xỉ (đảm bảo tham lam đạt $1 - 1/e$).</td>
+                                <td class="px-5 py-3 font-semibold text-slate-900">Ngưỡng dịch $T_c$ & Tính dưới môđun</td>
+                                <td class="px-5 py-3">Ngưỡng dịch xấp xỉ trường trung bình không đồng nhất $T_c = \frac{\langle k \rangle}{\langle k^2 \rangle - \langle k \rangle}$. Trên mạng phi tỷ lệ BA, $\langle k^2 \rangle \to \infty \implies T_c \to 0$. Hàm mục tiêu số ca cứu được <strong>không</strong> có tính dưới môđun, do đó thuật toán tham lam <strong>không</strong> có bảo đảm tỷ lệ xấp xỉ $1 - 1/e$.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -630,7 +634,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
         // ============================================================
         // 2. CẤU TRÚC ĐỒ THỊ & THUẬT TOÁN MẠNG (ER, WS, BA)
         // ============================================================
-        let graph = { n: 120, adj: [], edges: [], pos: [], vel: [], degrees: [] };
+        let graph = { n: 120, adj: [], edges: [], pos: [], vel: [], degrees: [], type: 'BA' };
         let cachedBetweenness = null;
         let cachedArticulation = null;
 
@@ -1114,6 +1118,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                 const m = parseInt(document.getElementById('param-ba-m').value, 10);
                 graph = generateBA(n, m, rng);
             }
+            graph.type = type;
 
             cachedBetweenness = null;
             cachedArticulation = null;
@@ -1140,6 +1145,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
 
         function resetSimulation() {
             stopPlay();
+            document.getElementById('sim-status-badge').textContent = 'Sẵn sàng';
             document.getElementById('mc-result-banner').classList.add('hidden');
             const seed = parseInt(document.getElementById('param-seed').value, 10) || 42;
             const k = parseInt(document.getElementById('param-k').value, 10);
@@ -1314,7 +1320,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
         // 6. TAB 2: SO SÁNH 5 CHIẾN LƯỢC TIÊM CHỦNG (F4)
         // ============================================================
         function updateCompHeader() {
-            const type = document.getElementById('net-type').value;
+            const type = graph.type || 'BA';
             const beta = parseFloat(document.getElementById('param-beta').value).toFixed(2);
             const gamma = parseFloat(document.getElementById('param-gamma').value).toFixed(2);
             document.getElementById('comp-net-info').textContent = `${type}, N=${graph.n}`;
@@ -1432,7 +1438,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                 tbody.appendChild(tr);
             });
 
-            const netType = document.getElementById('net-type').value;
+            const netType = graph.type || 'BA';
             const insightEl = document.getElementById('auto-insight');
             const redBest = (((baseline - bestVal) / baseline) * 100).toFixed(1);
             if (netType === 'BA') {
@@ -1458,6 +1464,16 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
         window.onload = function() {
             initCharts();
             generateAndRenderNetwork();
+            const tab3 = document.getElementById('tab-3');
+            if (tab3 && typeof renderMathInElement === 'function') {
+                renderMathInElement(tab3, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
         };
     </script>
 </body>
