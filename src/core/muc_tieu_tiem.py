@@ -1,8 +1,70 @@
-﻿from collections.abc import Callable
+from collections.abc import Callable
 
 import numpy as np
+from numba import njit
 
 from core.kieu import KetQuaSir, Mang
+
+
+@njit(cache=True)
+def _chay_sir_numba(
+    dau: np.ndarray,
+    ke: np.ndarray,
+    trang_thai: np.ndarray,
+    beta: float,
+    gamma: float,
+    so_ngau_nhien_lay_lan: np.ndarray,
+    so_ngau_nhien_phuc_hoi: np.ndarray,
+    so_buoc: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Vong lap mo phong SIR duoc bien dich bang Numba."""
+    n = len(trang_thai)
+
+    S = np.zeros(so_buoc + 1, dtype=np.int64)
+    I = np.zeros(so_buoc + 1, dtype=np.int64)
+    R = np.zeros(so_buoc + 1, dtype=np.int64)
+
+    for u in range(n):
+        if trang_thai[u] == 0:
+            S[0] += 1
+        elif trang_thai[u] == 1:
+            I[0] += 1
+        elif trang_thai[u] == 2:
+            R[0] += 1
+
+    for buoc in range(1, so_buoc + 1):
+        moi_nhiem = np.zeros(n, dtype=np.bool_)
+
+        for u in range(n):
+            if trang_thai[u] != 1:
+                continue
+
+            bat_dau = dau[u]
+            ket_thuc = dau[u + 1]
+
+            for vi_tri in range(bat_dau, ket_thuc):
+                v = ke[vi_tri]
+
+                if trang_thai[v] == 0 and so_ngau_nhien_lay_lan[buoc - 1, vi_tri] < beta:
+                    moi_nhiem[v] = True
+
+        for u in range(n):
+            if trang_thai[u] == 1 and so_ngau_nhien_phuc_hoi[buoc - 1, u] < gamma:
+                trang_thai[u] = 2
+
+        for u in range(n):
+            if moi_nhiem[u]:
+                trang_thai[u] = 1
+
+        for u in range(n):
+            if trang_thai[u] == 0:
+                S[buoc] += 1
+            elif trang_thai[u] == 1:
+                I[buoc] += 1
+            elif trang_thai[u] == 2:
+                R[buoc] += 1
+
+    return S, I, R
 
 
 def chay_sir_co_tiem(
@@ -41,54 +103,23 @@ def chay_sir_co_tiem(
 
     rng = np.random.default_rng(seed)
 
-    # Moi canh co huong co mot phep thu lay lan co dinh tai moi buoc.
-    # Moi dinh co mot phep thu hoi phuc co dinh tai moi buoc.
-    # Vi vay, cac mo phong cung seed se dung chung cac phep thu.
     so_ngau_nhien_lay_lan = rng.random((so_buoc, len(mang.ke)))
     so_ngau_nhien_phuc_hoi = rng.random((so_buoc, mang.so_dinh))
 
-    # 0: S, 1: I, 2: R, 3: V (da tiem vaccine)
     trang_thai = np.zeros(mang.so_dinh, dtype=np.int8)
     trang_thai[dinh_nhiem_ban_dau] = 1
     trang_thai[dinh_da_tiem] = 3
 
-    S = np.zeros(so_buoc + 1, dtype=np.int64)
-    I = np.zeros(so_buoc + 1, dtype=np.int64)
-    R = np.zeros(so_buoc + 1, dtype=np.int64)
-
-    def ghi_nhan(buoc: int) -> None:
-        S[buoc] = np.count_nonzero(trang_thai == 0)
-        I[buoc] = np.count_nonzero(trang_thai == 1)
-        R[buoc] = np.count_nonzero(trang_thai == 2)
-
-    ghi_nhan(0)
-
-    for buoc in range(1, so_buoc + 1):
-        dang_nhiem = np.flatnonzero(trang_thai == 1)
-        moi_nhiem = np.zeros(mang.so_dinh, dtype=bool)
-
-        for u in dang_nhiem:
-            bat_dau = int(mang.dau[u])
-            ket_thuc = int(mang.dau[u + 1])
-
-            hang_xom = mang.ke[bat_dau:ket_thuc]
-            nhay_cam = trang_thai[hang_xom] == 0
-
-            if np.any(nhay_cam):
-                phep_thu = so_ngau_nhien_lay_lan[
-                    buoc - 1, bat_dau:ket_thuc
-                ][nhay_cam]
-                bi_lay = phep_thu < beta
-                moi_nhiem[hang_xom[nhay_cam][bi_lay]] = True
-
-        if len(dang_nhiem) > 0:
-            hoi_phuc = (
-                so_ngau_nhien_phuc_hoi[buoc - 1, dang_nhiem] < gamma
-            )
-            trang_thai[dang_nhiem[hoi_phuc]] = 2
-
-        trang_thai[moi_nhiem] = 1
-        ghi_nhan(buoc)
+    S, I, R = _chay_sir_numba(
+        mang.dau,
+        mang.ke,
+        trang_thai,
+        beta,
+        gamma,
+        so_ngau_nhien_lay_lan,
+        so_ngau_nhien_phuc_hoi,
+        so_buoc,
+    )
 
     return KetQuaSir(S=S, I=I, R=R)
 
