@@ -1,0 +1,373 @@
+{
+  "mo_ta": "Kiem tra nguong dich Tc tren mang ER voi gamma=1 (N3 - H3)",
+  "k_muc_tieu": 4.0,
+  "seed_goc": 100,
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+  ],
+  "ket_qua": [
+    {
+      "n": 2000,
+      "p": 0.002001000500250125,
+      "so_lan_chay": 20,
+      "tc_trung_binh": 3.980841,
+      "t_nz_trung_binh": 0.273524,
+      "sai_so_tuong_doi_phan_tram": 93.129,
+      "dat_nguong_10_phan_tram": false,
+      "thoi_gian_giay": 0.56,
+      "chi_tiet": [
+        {
+          "seed_mang": 100,
+          "seed_nz": 10100,
+          "k_tb": 4.082,
+          "k2_tb": 20.874,
+          "tc_ly_thuyet": 4.11367,
+          "t_newman_ziff": 0.27903
+        },
+        {
+          "seed_mang": 101,
+          "seed_nz": 10101,
+          "k_tb": 3.935,
+          "k2_tb": 19.278,
+          "tc_ly_thuyet": 3.899111,
+          "t_newman_ziff": 0.284371
+        },
+        {
+          "seed_mang": 102,
+          "seed_nz": 10102,
+          "k_tb": 3.936,
+          "k2_tb": 19.585,
+          "tc_ly_thuyet": 3.975864,
+          "t_newman_ziff": 0.237805
+        },
+        {
+          "seed_mang": 103,
+          "seed_nz": 10103,
+          "k_tb": 3.914,
+          "k2_tb": 19.175,
+          "tc_ly_thuyet": 3.89908,
+          "t_newman_ziff": 0.28743
+        },
+        {
+          "seed_mang": 104,
+          "seed_nz": 10104,
+          "k_tb": 4.029,
+          "k2_tb": 20.179,
+          "tc_ly_thuyet": 4.008439,
+          "t_newman_ziff": 0.265326
+        },
+        {
+          "seed_mang": 105,
+          "seed_nz": 10105,
+          "k_tb": 3.998,
+          "k2_tb": 20.059,
+          "tc_ly_thuyet": 4.017259,
+          "t_newman_ziff": 0.27964
+        },
+        {
+          "seed_mang": 106,
+          "seed_nz": 10106,
+          "k_tb": 3.944,
+          "k2_tb": 19.665,
+          "tc_ly_thuyet": 3.986055,
+          "t_newman_ziff": 0.294371
+        },
+        {
+          "seed_mang": 107,
+          "seed_nz": 10107,
+          "k_tb": 4.012,
+          "k2_tb": 20.143,
+          "tc_ly_thuyet": 4.020688,
+          "t_newman_ziff": 0.244267
+        },
+        {
+          "seed_mang": 108,
+          "seed_nz": 10108,
+          "k_tb": 3.956,
+          "k2_tb": 19.484,
+          "tc_ly_thuyet": 3.925177,
+          "t_newman_ziff": 0.289687
+        },
+        {
+          "seed_mang": 109,
+          "seed_nz": 10109,
+          "k_tb": 3.948,
+          "k2_tb": 19.573,
+          "tc_ly_thuyet": 3.9577,
+          "t_newman_ziff": 0.274823
+        },
+        {
+          "seed_mang": 110,
+          "seed_nz": 10110,
+          "k_tb": 4.029,
+          "k2_tb": 20.341,
+          "tc_ly_thuyet": 4.048647,
+          "t_newman_ziff": 0.273517
+        },
+        {
+          "seed_mang": 111,
+          "seed_nz": 10111,
+          "k_tb": 4.041,
+          "k2_tb": 20.423,
+          "tc_ly_thuyet": 4.053947,
+          "t_newman_ziff": 0.25563
+        },
+        {
+          "seed_mang": 112,
+          "seed_nz": 10112,
+          "k_tb": 3.955,
+          "k2_tb": 19.615,
+          "tc_ly_thuyet": 3.959545,
+          "t_newman_ziff": 0.252086
+        },
+        {
+          "seed_mang": 113,
+          "seed_nz": 10113,
+          "k_tb": 3.922,
+          "k2_tb": 19.298,
+          "tc_ly_thuyet": 3.920449,
+          "t_newman_ziff": 0.286079
+        },
+        {
+          "seed_mang": 114,
+          "seed_nz": 10114,
+          "k_tb": 3.937,
+          "k2_tb": 19.453,
+          "tc_ly_thuyet": 3.941072,
+          "t_newman_ziff": 0.281433
+        },
+        {
+          "seed_mang": 115,
+          "seed_nz": 10115,
+          "k_tb": 4.016,
+          "k2_tb": 20.026,
+          "tc_ly_thuyet": 3.986554,
+          "t_newman_ziff": 0.25747
+        },
+        {
+          "seed_mang": 116,
+          "seed_nz": 10116,
+          "k_tb": 4.038,
+          "k2_tb": 20.332,
+          "tc_ly_thuyet": 4.035166,
+          "t_newman_ziff": 0.278108
+        },
+        {
+          "seed_mang": 117,
+          "seed_nz": 10117,
+          "k_tb": 3.97,
+          "k2_tb": 19.834,
+          "tc_ly_thuyet": 3.99597,
+          "t_newman_ziff": 0.25995
+        },
+        {
+          "seed_mang": 118,
+          "seed_nz": 10118,
+          "k_tb": 3.948,
+          "k2_tb": 19.475,
+          "tc_ly_thuyet": 3.932877,
+          "t_newman_ziff": 0.298886
+        },
+        {
+          "seed_mang": 119,
+          "seed_nz": 10119,
+          "k_tb": 3.937,
+          "k2_tb": 19.447,
+          "tc_ly_thuyet": 3.939548,
+          "t_newman_ziff": 0.290577
+        }
+      ]
+    },
+    {
+      "n": 10000,
+      "p": 0.00040004000400040005,
+      "so_lan_chay": 20,
+      "tc_trung_binh": 3.989696,
+      "t_nz_trung_binh": 0.262578,
+      "sai_so_tuong_doi_phan_tram": 93.4186,
+      "dat_nguong_10_phan_tram": false,
+      "thoi_gian_giay": 2.37,
+      "chi_tiet": [
+        {
+          "seed_mang": 100,
+          "seed_nz": 10100,
+          "k_tb": 4.016,
+          "k2_tb": 20.1282,
+          "tc_ly_thuyet": 4.012002,
+          "t_newman_ziff": 0.278337
+        },
+        {
+          "seed_mang": 101,
+          "seed_nz": 10101,
+          "k_tb": 3.9808,
+          "k2_tb": 19.8288,
+          "tc_ly_thuyet": 3.981109,
+          "t_newman_ziff": 0.262811
+        },
+        {
+          "seed_mang": 102,
+          "seed_nz": 10102,
+          "k_tb": 4.0002,
+          "k2_tb": 20.0276,
+          "tc_ly_thuyet": 4.00665,
+          "t_newman_ziff": 0.237538
+        },
+        {
+          "seed_mang": 103,
+          "seed_nz": 10103,
+          "k_tb": 4.005,
+          "k2_tb": 20.0758,
+          "tc_ly_thuyet": 4.012684,
+          "t_newman_ziff": 0.263021
+        },
+        {
+          "seed_mang": 104,
+          "seed_nz": 10104,
+          "k_tb": 4.0364,
+          "k2_tb": 20.2376,
+          "tc_ly_thuyet": 4.013775,
+          "t_newman_ziff": 0.258002
+        },
+        {
+          "seed_mang": 105,
+          "seed_nz": 10105,
+          "k_tb": 3.9802,
+          "k2_tb": 19.943,
+          "tc_ly_thuyet": 4.010552,
+          "t_newman_ziff": 0.257575
+        },
+        {
+          "seed_mang": 106,
+          "seed_nz": 10106,
+          "k_tb": 3.9566,
+          "k2_tb": 19.5772,
+          "tc_ly_thuyet": 3.947986,
+          "t_newman_ziff": 0.259465
+        },
+        {
+          "seed_mang": 107,
+          "seed_nz": 10107,
+          "k_tb": 3.9842,
+          "k2_tb": 19.8328,
+          "tc_ly_thuyet": 3.977863,
+          "t_newman_ziff": 0.242508
+        },
+        {
+          "seed_mang": 108,
+          "seed_nz": 10108,
+          "k_tb": 3.9712,
+          "k2_tb": 19.7644,
+          "tc_ly_thuyet": 3.976934,
+          "t_newman_ziff": 0.278153
+        },
+        {
+          "seed_mang": 109,
+          "seed_nz": 10109,
+          "k_tb": 3.9544,
+          "k2_tb": 19.6118,
+          "tc_ly_thuyet": 3.959488,
+          "t_newman_ziff": 0.255968
+        },
+        {
+          "seed_mang": 110,
+          "seed_nz": 10110,
+          "k_tb": 3.9826,
+          "k2_tb": 19.8318,
+          "tc_ly_thuyet": 3.979611,
+          "t_newman_ziff": 0.28052
+        },
+        {
+          "seed_mang": 111,
+          "seed_nz": 10111,
+          "k_tb": 4.0532,
+          "k2_tb": 20.3654,
+          "tc_ly_thuyet": 4.024524,
+          "t_newman_ziff": 0.263051
+        },
+        {
+          "seed_mang": 112,
+          "seed_nz": 10112,
+          "k_tb": 4.0018,
+          "k2_tb": 20.105,
+          "tc_ly_thuyet": 4.023989,
+          "t_newman_ziff": 0.262932
+        },
+        {
+          "seed_mang": 113,
+          "seed_nz": 10113,
+          "k_tb": 3.983,
+          "k2_tb": 19.9212,
+          "tc_ly_thuyet": 4.001557,
+          "t_newman_ziff": 0.26106
+        },
+        {
+          "seed_mang": 114,
+          "seed_nz": 10114,
+          "k_tb": 3.9688,
+          "k2_tb": 19.771,
+          "tc_ly_thuyet": 3.981607,
+          "t_newman_ziff": 0.267134
+        },
+        {
+          "seed_mang": 115,
+          "seed_nz": 10115,
+          "k_tb": 4.0386,
+          "k2_tb": 20.2468,
+          "tc_ly_thuyet": 4.013321,
+          "t_newman_ziff": 0.256227
+        },
+        {
+          "seed_mang": 116,
+          "seed_nz": 10116,
+          "k_tb": 3.97,
+          "k2_tb": 19.7578,
+          "tc_ly_thuyet": 3.976776,
+          "t_newman_ziff": 0.27199
+        },
+        {
+          "seed_mang": 117,
+          "seed_nz": 10117,
+          "k_tb": 3.9652,
+          "k2_tb": 19.6086,
+          "tc_ly_thuyet": 3.945173,
+          "t_newman_ziff": 0.25865
+        },
+        {
+          "seed_mang": 118,
+          "seed_nz": 10118,
+          "k_tb": 3.979,
+          "k2_tb": 19.7588,
+          "tc_ly_thuyet": 3.96577,
+          "t_newman_ziff": 0.270973
+        },
+        {
+          "seed_mang": 119,
+          "seed_nz": 10119,
+          "k_tb": 4.0098,
+          "k2_tb": 19.979,
+          "tc_ly_thuyet": 3.982543,
+          "t_newman_ziff": 0.265649
+        }
+      ]
+    }
+  ]
+}
