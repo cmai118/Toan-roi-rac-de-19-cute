@@ -1,9 +1,11 @@
 ﻿from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
 
 IntArray = NDArray[np.int64]
+ChienLuoc = Literal["random", "degree", "acquaintance"]
 
 
 @dataclass(frozen=True)
