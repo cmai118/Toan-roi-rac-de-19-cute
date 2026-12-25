@@ -93,6 +93,9 @@
                     <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
                         3. Lý thuyết & Lean 4
                     </button>
+                    <button id="tab-btn-4" onclick="switchTab(4)" class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                        4. Mạng nhiều lớp (T7)
+                    </button>
                 </nav>
             </div>
         </div>
@@ -478,29 +481,27 @@
                 <!-- Lean 4 -->
                 <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden flex flex-col">
                     <div class="px-4 py-3 bg-slate-800/80 flex items-center justify-between border-b border-slate-700">
-                        <span class="text-xs font-mono font-semibold text-emerald-400">lean4 • HandshakingLemma.lean (Không có sorry)</span>
+                        <span class="text-xs font-mono font-semibold text-emerald-400">lean4 • lean/EpinetLean/Theorems.lean (Không có sorry)</span>
                         <button onclick="copyCode('lean-code', 'Đã sao chép mã Lean 4!')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium transition-all">Copy</button>
                     </div>
-                    <pre id="lean-code" class="p-4 text-xs font-mono text-slate-100 overflow-x-auto leading-relaxed flex-1">import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Algebra.BigOperators.Group.Finset
+                    <pre id="lean-code" class="p-4 text-xs font-mono text-slate-100 overflow-x-auto leading-relaxed flex-1">import EpinetLean.Basic
+import Mathlib.Combinatorics.SimpleGraph.Finite
 
-open SimpleGraph BigOperators
+set_option linter.style.header false
 
-/-- Định lý bắt tay (Handshaking Lemma):
-    Tổng bậc của tất cả các đỉnh trong đồ thị đơn hữu hạn
-    bằng đúng hai lần số cạnh. -/
-theorem handshaking_lemma {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    (∑ v : V, G.degree v) = 2 * G.edgeFinset.card := by
+/-!
+# Định lý T1 cho dự án EpiNet (M6)
+-/
+
+namespace EpiNet
+
+/-- T1: Định lý bắt tay — Tổng bậc các đỉnh trong đồ thị vô hướng bằng 2 lần số cạnh -/
+theorem T1_handshaking {n : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] [Fintype G.edgeSet] :
+    (∑ v : Fin n, G.degree v) = 2 * G.edgeFinset.card := by
   exact G.sum_degrees_eq_twice_card_edges
 
-/-- Hệ quả: Trong mọi mạng tiếp xúc hữu hạn,
-    bậc trung bình luôn bằng 2|E| / |V|. -/
-theorem avg_degree_formula {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    (∑ v : V, (G.degree v : ℚ)) = 2 * (G.edgeFinset.card : ℚ) := by
-  exact_mod_cast handshaking_lemma G</pre>
+end EpiNet</pre>
                 </div>
 
                 <!-- Python Colab -->
@@ -560,6 +561,113 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
         recovered |= new_rec
         ever_infected |= new_inf
     return len(ever_infected)</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: Mạng nhiều lớp (T7) -->
+        <section id="tab-4" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Cấu hình Mạng 3 Lớp (T7)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Xác suất lây gộp giữa hai người gặp nhau ở nhiều lớp: 1 − Π(1 − β<sub>i</sub>). Đặt hai lớp bằng 0 để đối chiếu với mô hình một lớp.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>Số người (N)</span>
+                                <span id="val-ml-N" class="text-indigo-600 font-mono">120</span>
+                            </label>
+                            <input type="range" id="ml-N" min="20" max="400" step="10" value="120" oninput="document.getElementById('val-ml-N').textContent=this.value" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Seed cố định</label>
+                            <input type="number" id="ml-seed" value="42" class="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                        <div>
+                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>β Gia đình</span>
+                                <span id="val-ml-beta-gd" class="text-rose-600 font-mono">0.35</span>
+                            </label>
+                            <input type="range" id="ml-beta-gd" min="0" max="1" step="0.05" value="0.35" oninput="document.getElementById('val-ml-beta-gd').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-rose-500">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>β Trường học</span>
+                                <span id="val-ml-beta-th" class="text-amber-600 font-mono">0.15</span>
+                            </label>
+                            <input type="range" id="ml-beta-th" min="0" max="1" step="0.05" value="0.15" oninput="document.getElementById('val-ml-beta-th').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-amber-500">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>β Nơi làm việc</span>
+                                <span id="val-ml-beta-nlv" class="text-blue-600 font-mono">0.10</span>
+                            </label>
+                            <input type="range" id="ml-beta-nlv" min="0" max="1" step="0.05" value="0.10" oninput="document.getElementById('val-ml-beta-nlv').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>Xác suất khỏi (γ)</span>
+                                <span id="val-ml-gamma" class="text-slate-600 font-mono">0.20</span>
+                            </label>
+                            <input type="range" id="ml-gamma" min="0.05" max="1" step="0.05" value="0.20" oninput="document.getElementById('val-ml-gamma').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-slate-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Số lần lặp MC</label>
+                            <select id="ml-trials" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-sm font-semibold">
+                                <option value="30">30 lần</option>
+                                <option value="100" selected>100 lần</option>
+                                <option value="200">200 lần</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button id="btn-run-ml" onclick="runMultilayerExperiment()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm text-sm transition-all">
+                        Chạy mô phỏng mạng 3 lớp
+                    </button>
+                </aside>
+
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                            <div class="text-xs font-medium text-slate-500 mb-1">Cạnh Gia đình</div>
+                            <div id="ml-stat-gd" class="text-xl font-bold text-rose-600 font-mono">—</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                            <div class="text-xs font-medium text-slate-500 mb-1">Cạnh Trường học</div>
+                            <div id="ml-stat-th" class="text-xl font-bold text-amber-600 font-mono">—</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                            <div class="text-xs font-medium text-slate-500 mb-1">Cạnh Nơi làm việc</div>
+                            <div id="ml-stat-nlv" class="text-xl font-bold text-blue-600 font-mono">—</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                            <div class="text-xs font-medium text-slate-500 mb-1">Cạnh chồng lớp</div>
+                            <div id="ml-stat-overlap" class="text-xl font-bold text-indigo-600 font-mono">—</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-slate-800">Đường cong SIR trung bình (dải tin cậy 95% cho I)</h3>
+                            <span id="ml-result-summary" class="text-xs font-mono text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">Chưa chạy</span>
+                        </div>
+                        <div class="h-80 relative">
+                            <canvas id="ml-chart"></canvas>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -634,7 +742,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
         // ============================================================
         // 2. CẤU TRÚC ĐỒ THỊ & THUẬT TOÁN MẠNG (ER, WS, BA)
         // ============================================================
-        let graph = { n: 120, adj: [], edges: [], pos: [], vel: [], degrees: [], type: 'BA' };
+        let graph = { n: 120, adj: [], edges: [], pos: [], vel: [], degrees: [], type: 'BA', seed: 42, params: { m: 2, p: 0.04, k_ws: 4 } };
         let cachedBetweenness = null;
         let cachedArticulation = null;
 
@@ -1007,9 +1115,18 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
         // ============================================================
         // 4. BIỂU ĐỒ CHART.JS
         // ============================================================
+        function hexToRgba(hex, alpha) {
+            const clean = hex.replace('#', '');
+            const r = parseInt(clean.substring(0, 2), 16);
+            const g = parseInt(clean.substring(2, 4), 16);
+            const b = parseInt(clean.substring(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
         let sirChart = null;
         let degChart = null;
         let compChart = null;
+        let mlChart = null;
 
         function initCharts() {
             const sirCtx = document.getElementById('sir-chart').getContext('2d');
@@ -1022,7 +1139,9 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                         { label: 'E (Ủ bệnh)', data: [], borderColor: '#f59e0b', borderWidth: 2, tension: 0.25, pointRadius: 0, hidden: true },
                         { label: 'I (Đang nhiễm)', data: [], borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.1)', borderWidth: 2.5, tension: 0.25, pointRadius: 0 },
                         { label: 'R (Đã khỏi)', data: [], borderColor: '#64748b', borderWidth: 2, tension: 0.25, pointRadius: 0 },
-                        { label: 'V (Đã tiêm)', data: [], borderColor: '#10b981', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 }
+                        { label: 'V (Đã tiêm)', data: [], borderColor: '#10b981', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
+                        { label: 'I CI- (95%)', data: [], borderColor: 'transparent', backgroundColor: 'transparent', borderWidth: 0, pointRadius: 0, hidden: true, fill: false },
+                        { label: 'I CI+ (95%)', data: [], borderColor: 'transparent', backgroundColor: 'rgba(244,63,94,0.18)', borderWidth: 0, pointRadius: 0, hidden: true, fill: '-1' }
                     ]
                 },
                 options: {
@@ -1030,7 +1149,16 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                     maintainAspectRatio: false,
                     animation: false,
                     interaction: { mode: 'index', intersect: false },
-                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 10,
+                                font: { size: 11 },
+                                filter: (item) => !item.text.includes('CI')
+                            }
+                        }
+                    },
                     scales: {
                         x: { title: { display: true, text: 'Thời gian (t)', font: { size: 11 } } },
                         y: { beginAtZero: true, title: { display: true, text: 'Số đỉnh', font: { size: 11 } } }
@@ -1064,10 +1192,59 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                     responsive: true,
                     maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
-                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11 },
+                                filter: (item) => !item.text.includes('CI')
+                            }
+                        },
+                        tooltip: {
+                            filter: (item) => !item.dataset.label.includes('CI')
+                        }
+                    },
                     scales: {
                         x: { title: { display: true, text: 'Số liều vaccine (k)', font: { size: 12, weight: 'bold' } } },
                         y: { beginAtZero: true, title: { display: true, text: 'Số người từng nhiễm TB', font: { size: 12, weight: 'bold' } } }
+                    }
+                }
+            });
+
+            const mlCtx = document.getElementById('ml-chart').getContext('2d');
+            mlChart = new Chart(mlCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'S (Khỏe)', data: [], borderColor: '#3b82f6', borderWidth: 2, tension: 0.25, pointRadius: 0 },
+                        { label: 'I (Đang nhiễm)', data: [], borderColor: '#f43f5e', borderWidth: 2.5, tension: 0.25, pointRadius: 0 },
+                        { label: 'R (Đã khỏi)', data: [], borderColor: '#64748b', borderWidth: 2, tension: 0.25, pointRadius: 0 },
+                        { label: 'I CI- (95%)', data: [], borderColor: 'transparent', backgroundColor: 'transparent', borderWidth: 0, pointRadius: 0, fill: false },
+                        { label: 'I CI+ (95%)', data: [], borderColor: 'transparent', backgroundColor: 'rgba(244,63,94,0.18)', borderWidth: 0, pointRadius: 0, fill: '-1' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11 },
+                                filter: (item) => !item.text.includes('CI')
+                            }
+                        },
+                        tooltip: {
+                            filter: (item) => !item.dataset.label.includes('CI')
+                        }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: 'Thời gian (t)', font: { size: 11 } } },
+                        y: { beginAtZero: true, title: { display: true, text: 'Số người', font: { size: 11 } } }
                     }
                 }
             });
@@ -1107,18 +1284,25 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             const seed = parseInt(document.getElementById('param-seed').value, 10) || 42;
             const rng = createRNG(seed);
 
+            let netParams = { m: 2, p: 0.04, k_ws: 4 };
             if (type === 'ER') {
                 const p = parseFloat(document.getElementById('param-er-p').value);
+                netParams.p = p;
                 graph = generateER(n, p, rng);
             } else if (type === 'WS') {
                 const k = parseInt(document.getElementById('param-ws-k').value, 10);
                 const p = parseFloat(document.getElementById('param-ws-p').value);
+                netParams.k_ws = k;
+                netParams.p = p;
                 graph = generateWS(n, k, p, rng);
             } else {
                 const m = parseInt(document.getElementById('param-ba-m').value, 10);
+                netParams.m = m;
                 graph = generateBA(n, m, rng);
             }
             graph.type = type;
+            graph.seed = seed;
+            graph.params = netParams;
 
             cachedBetweenness = null;
             cachedArticulation = null;
@@ -1166,6 +1350,12 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             }
 
             history = { t: [], S: [], E: [], I: [], R: [], V: [] };
+            if (sirChart) {
+                sirChart.data.datasets[5].data = [];
+                sirChart.data.datasets[5].hidden = true;
+                sirChart.data.datasets[6].data = [];
+                sirChart.data.datasets[6].hidden = true;
+            }
             recordState();
             updateSimUI();
             drawNetwork();
@@ -1297,23 +1487,73 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             return totalInfected;
         }
 
-        function runMonteCarloSingle() {
+        function buildNetworkPayload() {
+            const params = graph.params || { m: 2, p: 0.04, k_ws: 4 };
+            return {
+                loai: graph.type || 'BA',
+                n: graph.n,
+                seed: graph.seed || 42,
+                p: params.p,
+                m: params.m,
+                k_ws: params.k_ws
+            };
+        }
+
+        async function runMonteCarloSingle() {
             const beta = parseFloat(document.getElementById('param-beta').value);
             const gamma = parseFloat(document.getElementById('param-gamma').value);
             const k = parseInt(document.getElementById('param-k').value, 10);
             const strategy = document.getElementById('strategy-select').value;
             const trials = 200;
-            const rng = createRNG(9991);
-            let sum = 0;
-            for (let t = 0; t < trials; t++) {
-                sum += simulateFastSIR(graph, beta, gamma, strategy, k, rng);
-            }
-            const avg = sum / trials;
             const banner = document.getElementById('mc-result-banner');
-            document.getElementById('mc-result-text').innerHTML =
-                `Trung bình từng nhiễm: <b>${avg.toFixed(1)} / ${graph.n}</b> người (${((avg/graph.n)*100).toFixed(1)}%) với k=${k}.`;
+            const textEl = document.getElementById('mc-result-text');
+            textEl.textContent = 'Đang gọi API /simulate (200 lần)...';
             banner.classList.remove('hidden');
-            showToast(`Hoàn thành Monte Carlo 200 lần!`);
+
+            try {
+                const resp = await fetch('/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mang: buildNetworkPayload(),
+                        mo_hinh: modelMode,
+                        beta: beta,
+                        gamma: gamma,
+                        chien_luoc: strategy,
+                        k: k,
+                        so_lan_chay: trials,
+                        seed: 9991
+                    })
+                });
+                if (!resp.ok) {
+                    const errData = await resp.json().catch(() => ({}));
+                    throw new Error(errData.detail || `HTTP ${resp.status}`);
+                }
+                const data = await resp.json();
+                const pct = ((data.tong_nhiem_tb / graph.n) * 100).toFixed(1);
+                textEl.innerHTML =
+                    `Trung bình từng nhiễm (${data.so_lan_chay} lần, ${modelMode}): ` +
+                    `<b>${data.tong_nhiem_tb.toFixed(1)} ± ${data.tong_nhiem_ci.toFixed(1)} / ${graph.n}</b> ` +
+                    `người (${pct}%) — dải tin cậy 95%, k=${k}.`;
+
+                sirChart.data.labels = data.thoi_gian;
+                sirChart.data.datasets[0].data = data.S_tb;
+                sirChart.data.datasets[1].data = data.E_tb;
+                sirChart.data.datasets[1].hidden = (modelMode !== 'SEIR');
+                sirChart.data.datasets[2].data = data.I_tb;
+                sirChart.data.datasets[3].data = data.R_tb;
+                sirChart.data.datasets[4].data = data.thoi_gian.map(() => data.so_da_tiem);
+                sirChart.data.datasets[5].data = data.I_tb.map((v, i) => Math.max(0, v - data.I_ci[i]));
+                sirChart.data.datasets[5].hidden = false;
+                sirChart.data.datasets[6].data = data.I_tb.map((v, i) => v + data.I_ci[i]);
+                sirChart.data.datasets[6].hidden = false;
+                sirChart.update();
+
+                showToast('Hoàn thành Monte Carlo 200 lần từ API!');
+            } catch (err) {
+                textEl.textContent = `Lỗi gọi API /simulate: ${err.message}`;
+                showToast('Không gọi được API /simulate');
+            }
         }
 
         // ============================================================
@@ -1327,7 +1567,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             document.getElementById('comp-epi-info').textContent = `β=${beta}, γ=${gamma}`;
         }
 
-        function runComparisonExperiment() {
+        async function runComparisonExperiment() {
             const btn = document.getElementById('btn-run-comp');
             btn.disabled = true;
             btn.classList.add('opacity-60');
@@ -1349,62 +1589,102 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                 { id: 'degree', name: 'Theo bậc (Degree)', color: '#10b981' }
             ];
 
-            // Precompute Brandes & Tarjan once
-            if (!cachedBetweenness) cachedBetweenness = computeBrandes(graph);
-            if (!cachedArticulation) cachedArticulation = computeArticulationPoints(graph);
-
             const progWrap = document.getElementById('comp-progress-wrap');
             const progBar = document.getElementById('comp-progress-bar');
             const progPct = document.getElementById('comp-progress-pct');
+            const progLabel = document.getElementById('comp-progress-label');
             progWrap.classList.remove('hidden');
 
             const results = {};
-            strategies.forEach(s => results[s.id] = []);
+            const cis = {};
+            strategies.forEach(s => {
+                results[s.id] = [];
+                cis[s.id] = [];
+            });
 
-            let stepIdx = 0;
             const totalSteps = ks.length * strategies.length;
-            const rng = createRNG(2026);
+            let stepIdx = 0;
+            const netPayload = buildNetworkPayload();
 
-            function processNext() {
-                if (stepIdx >= totalSteps) {
-                    finishComparison(ks, strategies, results);
-                    btn.disabled = false;
-                    btn.classList.remove('opacity-60');
-                    setTimeout(() => progWrap.classList.add('hidden'), 600);
-                    return;
+            try {
+                for (const strat of strategies) {
+                    for (const k of ks) {
+                        const runK = strat.id === 'none' ? 0 : k;
+                        progLabel.textContent = `Đang gọi /simulate: ${strat.name} (k=${runK})...`;
+                        const resp = await fetch('/simulate', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                mang: netPayload,
+                                mo_hinh: 'SIR',
+                                beta: beta,
+                                gamma: gamma,
+                                chien_luoc: strat.id,
+                                k: runK,
+                                so_lan_chay: trials,
+                                seed: 2026 + stepIdx * 17
+                            })
+                        });
+                        if (!resp.ok) {
+                            const errData = await resp.json().catch(() => ({}));
+                            throw new Error(errData.detail || `HTTP ${resp.status}`);
+                        }
+                        const data = await resp.json();
+                        results[strat.id].push(Number(data.tong_nhiem_tb.toFixed(2)));
+                        cis[strat.id].push(Number(data.tong_nhiem_ci.toFixed(2)));
+
+                        stepIdx++;
+                        const pct = Math.round((stepIdx / totalSteps) * 100);
+                        progBar.style.width = `${pct}%`;
+                        progPct.textContent = `${pct}%`;
+                    }
                 }
-                const sIdx = Math.floor(stepIdx / ks.length);
-                const kIdx = stepIdx % ks.length;
-                const strat = strategies[sIdx];
-                const k = ks[kIdx];
-
-                let sum = 0;
-                const runK = strat.id === 'none' ? 0 : k;
-                for (let t = 0; t < trials; t++) {
-                    sum += simulateFastSIR(graph, beta, gamma, strat.id, runK, rng);
-                }
-                results[strat.id].push(Number((sum / trials).toFixed(2)));
-
-                stepIdx++;
-                const pct = Math.round((stepIdx / totalSteps) * 100);
-                progBar.style.width = `${pct}%`;
-                progPct.textContent = `${pct}%`;
-                setTimeout(processNext, 10);
+                finishComparison(ks, strategies, results, cis);
+            } catch (err) {
+                showToast(`Lỗi API /simulate: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+                setTimeout(() => progWrap.classList.add('hidden'), 600);
             }
-            processNext();
         }
 
-        function finishComparison(ks, strategies, results) {
+        function finishComparison(ks, strategies, results, cis) {
             compChart.data.labels = ks;
-            compChart.data.datasets = strategies.map(s => ({
-                label: s.name,
-                data: results[s.id],
-                borderColor: s.color,
-                borderDash: s.dash || [],
-                borderWidth: s.id === 'degree' || s.id === 'betweenness' ? 2.5 : 2,
-                tension: 0.25,
-                pointRadius: 3
-            }));
+            const datasets = [];
+            strategies.forEach(s => {
+                const meanArr = results[s.id];
+                const ciArr = cis[s.id];
+                datasets.push({
+                    label: `${s.name} CI-`,
+                    data: meanArr.map((v, i) => Math.max(0, v - ciArr[i])),
+                    borderColor: 'transparent',
+                    backgroundColor: 'transparent',
+                    borderWidth: 0,
+                    pointRadius: 0,
+                    fill: false
+                });
+                datasets.push({
+                    label: `${s.name} CI+`,
+                    data: meanArr.map((v, i) => v + ciArr[i]),
+                    borderColor: 'transparent',
+                    backgroundColor: hexToRgba(s.color, 0.14),
+                    borderWidth: 0,
+                    pointRadius: 0,
+                    fill: '-1'
+                });
+                datasets.push({
+                    label: s.name,
+                    data: meanArr,
+                    borderColor: s.color,
+                    borderDash: s.dash || [],
+                    borderWidth: s.id === 'degree' || s.id === 'betweenness' ? 2.5 : 2,
+                    tension: 0.25,
+                    pointRadius: 3,
+                    fill: false
+                });
+            });
+            compChart.data.datasets = datasets;
             compChart.update();
 
             // Midpoint / target k summary table
@@ -1420,6 +1700,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
 
             strategies.forEach(s => {
                 const val = results[s.id][midIdx];
+                const ciVal = cis[s.id][midIdx];
                 const red = ((baseline - val) / baseline) * 100;
                 if (s.id !== 'none' && val < bestVal) {
                     bestVal = val;
@@ -1430,7 +1711,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                     <td class="px-4 py-2.5 font-medium text-slate-800 flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full" style="background:${s.color}"></span>${s.name}
                     </td>
-                    <td class="px-3 py-2.5 text-right font-mono">${val.toFixed(1)}</td>
+                    <td class="px-3 py-2.5 text-right font-mono">${val.toFixed(1)} ± ${ciVal.toFixed(1)}</td>
                     <td class="px-3 py-2.5 text-right font-mono font-semibold ${red > 0 ? 'text-emerald-600' : 'text-slate-400'}">
                         ${s.id === 'none' ? '—' : (red > 0 ? '-' + red.toFixed(1) + '%' : red.toFixed(1) + '%')}
                     </td>
@@ -1448,7 +1729,65 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             } else {
                 insightEl.innerHTML = `Trên mạng ngẫu nhiên <b>Erdős–Rényi (ER)</b>, phân bố bậc khá đồng đều (dạng Poisson) nên khoảng cách giữa tiêm ngẫu nhiên và tiêm mục tiêu thu hẹp lại. Tại k=${targetK}, <b>${bestStrat.name}</b> đạt kết quả tốt nhất với mức giảm <b>${redBest}%</b>.`;
             }
-            showToast('Đã hoàn thành thực nghiệm so sánh 5 chiến lược!');
+            showToast('Đã hoàn thành thực nghiệm so sánh 5 chiến lược từ API!');
+        }
+
+        // ============================================================
+        // 6B. TAB 4: MẠNG NHIỀU LỚP (T7)
+        // ============================================================
+        async function runMultilayerExperiment() {
+            const btn = document.getElementById('btn-run-ml');
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            const summaryEl = document.getElementById('ml-result-summary');
+            summaryEl.textContent = 'Đang chạy...';
+
+            const payload = {
+                so_dinh: parseInt(document.getElementById('ml-N').value, 10),
+                beta_gia_dinh: parseFloat(document.getElementById('ml-beta-gd').value),
+                beta_truong_hoc: parseFloat(document.getElementById('ml-beta-th').value),
+                beta_noi_lam_viec: parseFloat(document.getElementById('ml-beta-nlv').value),
+                gamma: parseFloat(document.getElementById('ml-gamma').value),
+                so_lan_chay: parseInt(document.getElementById('ml-trials').value, 10),
+                seed: parseInt(document.getElementById('ml-seed').value, 10) || 42
+            };
+
+            try {
+                const resp = await fetch('/simulate/multilayer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!resp.ok) {
+                    const errData = await resp.json().catch(() => ({}));
+                    throw new Error(errData.detail || `HTTP ${resp.status}`);
+                }
+                const data = await resp.json();
+                const tk = data.thong_ke_lop;
+                document.getElementById('ml-stat-gd').textContent = tk.canh_gia_dinh;
+                document.getElementById('ml-stat-th').textContent = tk.canh_truong_hoc;
+                document.getElementById('ml-stat-nlv').textContent = tk.canh_noi_lam_viec;
+                document.getElementById('ml-stat-overlap').textContent = tk.canh_chong_lop;
+
+                summaryEl.textContent =
+                    `TB từng nhiễm: ${data.tong_nhiem_tb.toFixed(1)} ± ${data.tong_nhiem_ci.toFixed(1)} / ${payload.so_dinh} (${data.so_lan_chay} lần)`;
+
+                mlChart.data.labels = data.thoi_gian;
+                mlChart.data.datasets[0].data = data.S_tb;
+                mlChart.data.datasets[1].data = data.I_tb;
+                mlChart.data.datasets[2].data = data.R_tb;
+                mlChart.data.datasets[3].data = data.I_tb.map((v, i) => Math.max(0, v - data.I_ci[i]));
+                mlChart.data.datasets[4].data = data.I_tb.map((v, i) => v + data.I_ci[i]);
+                mlChart.update();
+
+                showToast('Đã hoàn thành mô phỏng mạng 3 lớp!');
+            } catch (err) {
+                summaryEl.textContent = `Lỗi: ${err.message}`;
+                showToast(`Lỗi API /simulate/multilayer: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+            }
         }
 
         // ============================================================

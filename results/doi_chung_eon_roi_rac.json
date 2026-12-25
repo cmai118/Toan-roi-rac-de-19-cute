@@ -1,0 +1,21 @@
+{
+  "mo_hinh": "SIR roi rac (gamma = 1.0) vs EoN.basic_discrete_SIR",
+  "mang": {
+    "loai": "ER",
+    "n": 300,
+    "p": 0.04,
+    "seed": 123
+  },
+  "beta": 0.35,
+  "gamma": 1.0,
+  "so_lan_chay": 1000,
+  "seed_ban_dau": 42,
+  "dinh_nhiem_ban_dau": [
+    0
+  ],
+  "trung_binh_epinet": 294.121,
+  "trung_binh_eon": 293.434,
+  "ks_statistic": 0.048,
+  "ks_pvalue": 0.193222,
+  "ket_luan": "Chua thay khac biet co y nghia thong ke giua hai phan phoi (khong phai chung minh hai phan phoi giong het nhau)."
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "ten": "SocioPatterns Hospital",
+    "tep": "data/sociopatterns_hospital.txt",
+    "so_dinh": 75,
+    "so_canh": 1139,
+    "bac_trung_binh": 30.3733,
+    "he_so_phan_cum": 0.6403,
+    "duong_kinh": 3,
+    "lien_thong": true,
+    "duong_kinh_tren_thanh_phan_lon_nhat": false,
+    "kich_thuoc_thanh_phan_lon_nhat": 75,
+    "thu_nghiem_sir_buoc_50_tong_nhiem": 75
+  },
+  {
+    "ten": "SNAP ego-Facebook",
+    "tep": "data/snap_facebook_combined.txt",
+    "so_dinh": 4039,
+    "so_canh": 88234,
+    "bac_trung_binh": 43.691,
+    "he_so_phan_cum": 0.6055,
+    "duong_kinh": 8,
+    "lien_thong": true,
+    "duong_kinh_tren_thanh_phan_lon_nhat": false,
+    "kich_thuoc_thanh_phan_lon_nhat": 4039,
+    "thu_nghiem_sir_buoc_50_tong_nhiem": 3950
+  }
+]
