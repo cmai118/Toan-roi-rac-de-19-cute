@@ -1,0 +1,425 @@
+{
+  "cau_hinh": {
+    "loai_mang": "Barabasi-Albert",
+    "so_dinh": 200,
+    "m": 3,
+    "beta": 0.15,
+    "gamma": 0.3,
+    "so_buoc": 30,
+    "seed_mang": 42,
+    "cac_seed": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129
+    ]
+  },
+  "thoi_gian_chon_giay": {
+    "Greedy": 239.76322889999938,
+    "CELF": 30.336055700001452,
+    "Degree": 0.0002883000015572179
+  },
+  "ket_qua": [
+    {
+      "k": 1,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16
+      ],
+      "so_dinh_duoc_cuu": 9.433333333333334
+    },
+    {
+      "k": 1,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16
+      ],
+      "so_dinh_duoc_cuu": 9.433333333333334
+    },
+    {
+      "k": 1,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4
+      ],
+      "so_dinh_duoc_cuu": 8.5
+    },
+    {
+      "k": 2,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16,
+        4
+      ],
+      "so_dinh_duoc_cuu": 17.533333333333335
+    },
+    {
+      "k": 2,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16,
+        4
+      ],
+      "so_dinh_duoc_cuu": 17.533333333333335
+    },
+    {
+      "k": 2,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4,
+        5
+      ],
+      "so_dinh_duoc_cuu": 13.433333333333334
+    },
+    {
+      "k": 3,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16,
+        4,
+        35
+      ],
+      "so_dinh_duoc_cuu": 24.2
+    },
+    {
+      "k": 3,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16,
+        4,
+        35
+      ],
+      "so_dinh_duoc_cuu": 24.2
+    },
+    {
+      "k": 3,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4,
+        5,
+        1
+      ],
+      "so_dinh_duoc_cuu": 17.1
+    },
+    {
+      "k": 4,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5
+      ],
+      "so_dinh_duoc_cuu": 29.3
+    },
+    {
+      "k": 4,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5
+      ],
+      "so_dinh_duoc_cuu": 29.3
+    },
+    {
+      "k": 4,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4,
+        5,
+        1,
+        3
+      ],
+      "so_dinh_duoc_cuu": 27.466666666666665
+    },
+    {
+      "k": 5,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3
+      ],
+      "so_dinh_duoc_cuu": 34.3
+    },
+    {
+      "k": 5,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3
+      ],
+      "so_dinh_duoc_cuu": 34.3
+    },
+    {
+      "k": 5,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4,
+        5,
+        1,
+        3,
+        7
+      ],
+      "so_dinh_duoc_cuu": 31.266666666666666
+    },
+    {
+      "k": 6,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        18
+      ],
+      "so_dinh_duoc_cuu": 39.5
+    },
+    {
+      "k": 6,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        23
+      ],
+      "so_dinh_duoc_cuu": 38.6
+    },
+    {
+      "k": 6,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4,
+        5,
+        1,
+        3,
+        7,
+        16
+      ],
+      "so_dinh_duoc_cuu": 37.0
+    },
+    {
+      "k": 7,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        18,
+        7
+      ],
+      "so_dinh_duoc_cuu": 46.333333333333336
+    },
+    {
+      "k": 7,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        23,
+        1
+      ],
+      "so_dinh_duoc_cuu": 41.7
+    },
+    {
+      "k": 7,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4,
+        5,
+        1,
+        3,
+        7,
+        16,
+        8
+      ],
+      "so_dinh_duoc_cuu": 41.266666666666666
+    },
+    {
+      "k": 8,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        18,
+        7,
+        52
+      ],
+      "so_dinh_duoc_cuu": 53.833333333333336
+    },
+    {
+      "k": 8,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        23,
+        1,
+        15
+      ],
+      "so_dinh_duoc_cuu": 45.833333333333336
+    },
+    {
+      "k": 8,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4,
+        5,
+        1,
+        3,
+        7,
+        16,
+        8,
+        10
+      ],
+      "so_dinh_duoc_cuu": 43.36666666666667
+    },
+    {
+      "k": 9,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        18,
+        7,
+        52,
+        82
+      ],
+      "so_dinh_duoc_cuu": 60.5
+    },
+    {
+      "k": 9,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        23,
+        1,
+        15,
+        24
+      ],
+      "so_dinh_duoc_cuu": 50.9
+    },
+    {
+      "k": 9,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4,
+        5,
+        1,
+        3,
+        7,
+        16,
+        8,
+        10,
+        9
+      ],
+      "so_dinh_duoc_cuu": 55.666666666666664
+    },
+    {
+      "k": 10,
+      "phuong_phap": "Greedy",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        18,
+        7,
+        52,
+        82,
+        24
+      ],
+      "so_dinh_duoc_cuu": 66.56666666666666
+    },
+    {
+      "k": 10,
+      "phuong_phap": "CELF",
+      "tap_dinh": [
+        16,
+        4,
+        35,
+        5,
+        3,
+        23,
+        1,
+        15,
+        24,
+        19
+      ],
+      "so_dinh_duoc_cuu": 57.96666666666667
+    },
+    {
+      "k": 10,
+      "phuong_phap": "Degree",
+      "tap_dinh": [
+        4,
+        5,
+        1,
+        3,
+        7,
+        16,
+        8,
+        10,
+        9,
+        19
+      ],
+      "so_dinh_duoc_cuu": 61.766666666666666
+    }
+  ]
+}
