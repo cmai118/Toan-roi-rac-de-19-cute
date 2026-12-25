@@ -1,9 +1,16 @@
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from app.chi_so import tinh_chi_so_mang
-from app.mang_that import doc_canh_tu_van_ban, doc_danh_sach_canh
+from app.mang_that import (
+    chuyen_sang_mang,
+    doc_canh_tu_van_ban,
+    doc_danh_sach_canh,
+    tu_canh,
+)
+from core.sir import chay_sir
 
 
 def test_chi_so_do_thi_rong_va_mot_dinh() -> None:
@@ -131,3 +138,24 @@ def test_doc_canh_dau_vao_sai() -> None:
 
     with pytest.raises(ValueError, match="khong du cot"):
         doc_canh_tu_van_ban("1\n")
+
+
+def test_tu_canh_va_chuyen_sang_mang() -> None:
+    mang_rong = tu_canh(0, [])
+    assert mang_rong.so_dinh == 0
+    assert mang_rong.dau.tolist() == [0]
+    assert len(mang_rong.ke) == 0
+
+    dl = doc_canh_tu_van_ban("10 20\n20 10\n10 10\n20 30\n30 10\n")
+    mang = chuyen_sang_mang(dl)
+    assert mang.so_dinh == 3
+    assert mang.dau.tolist() == [0, 2, 4, 6]
+    assert mang.ke.tolist() == [1, 2, 0, 2, 0, 1]
+
+    kq = chay_sir(mang, beta=0.5, gamma=0.3, dinh_nhiem_ban_dau=[0], so_buoc=10, seed=7)
+    assert np.all(kq.S + kq.I + kq.R == 3)
+
+    with pytest.raises(ValueError, match="khong am"):
+        tu_canh(-1, [])
+    with pytest.raises(ValueError, match="khong hop le"):
+        tu_canh(2, [(0, 2)])

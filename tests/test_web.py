@@ -34,3 +34,13 @@ def test_web_ten_mang_tab2_va_trang_thai_reset() -> None:
         "            document.getElementById('sim-status-badge').textContent = "
         "'Sẵn sàng';"
     ) in html
+
+
+def test_web_lean_api_va_tab_nhieu_lop() -> None:
+    html = client.get("/").text
+    assert "theorem T1_handshaking" in html
+    assert "sorry" not in html.split('id="lean-code"')[1].split("</pre>")[0]
+    assert "fetch('/simulate'" in html
+    assert "fetch('/simulate/multilayer'" in html
+    assert 'id="tab-4"' in html
+    assert 'id="tab-btn-4"' in html

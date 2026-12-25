@@ -1,7 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+import numpy as np
+
+from core.kieu import Mang
 
 
 @dataclass(frozen=True)
@@ -88,3 +93,32 @@ def doc_danh_sach_canh(
         cot_u=cot_u,
         cot_v=cot_v,
     )
+
+
+def tu_canh(so_dinh: int, canh: Sequence[tuple[int, int]]) -> Mang:
+    """Tao cau truc Mang CSR vo huong don tu danh sach canh."""
+    if so_dinh < 0:
+        raise ValueError("so_dinh phai khong am")
+
+    ke_list: list[set[int]] = [set() for _ in range(so_dinh)]
+    for u, v in canh:
+        if not (0 <= u < so_dinh and 0 <= v < so_dinh):
+            raise ValueError(f"Chi so dinh khong hop le: ({u}, {v})")
+        if u != v:
+            ke_list[u].add(v)
+            ke_list[v].add(u)
+
+    dau = np.zeros(so_dinh + 1, dtype=np.int64)
+    cac_ke: list[int] = []
+    for u in range(so_dinh):
+        hang_xom = sorted(ke_list[u])
+        cac_ke.extend(hang_xom)
+        dau[u + 1] = len(cac_ke)
+
+    ke = np.array(cac_ke, dtype=np.int64)
+    return Mang(so_dinh=so_dinh, dau=dau, ke=ke)
+
+
+def chuyen_sang_mang(du_lieu: DuLieuMang) -> Mang:
+    """Chuyen DuLieuMang da lam sach sang cau truc Mang CSR."""
+    return tu_canh(du_lieu.so_dinh, du_lieu.canh)
