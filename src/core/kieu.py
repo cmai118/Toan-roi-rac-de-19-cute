@@ -20,3 +20,16 @@ class KetQuaSir:
     S: IntArray
     I: IntArray
     R: IntArray
+
+@dataclass(frozen=True)
+class KetQuaSeir:
+    S: IntArray
+    E: IntArray
+    I: IntArray
+    R: IntArray
+
+
+@dataclass(frozen=True)
+class KetQuaSirLienTuc:
+    tong_so_nhiem: int
+    thoi_gian_ket_thuc: float
