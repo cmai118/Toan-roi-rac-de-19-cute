@@ -1,0 +1,162 @@
+{
+  "mo_ta": "Benchmark toc do Numba, sinh mang lon va mang that (N1)",
+  "seed_goc": 2026,
+  "so_sanh_numba": [
+    {
+      "n": 1000,
+      "so_canh": 1960,
+      "so_lan_chay": 50,
+      "thoi_gian_numpy_giay": 0.6438,
+      "thoi_gian_numba_giay": 0.077,
+      "he_so_tang_toc": 8.36
+    },
+    {
+      "n": 5000,
+      "so_canh": 9815,
+      "so_lan_chay": 50,
+      "thoi_gian_numpy_giay": 3.1762,
+      "thoi_gian_numba_giay": 0.3931,
+      "he_so_tang_toc": 8.08
+    }
+  ],
+  "mang_lon": [
+    {
+      "n": 1000,
+      "er_so_canh": 1960,
+      "er_thoi_gian_giay": 0.0037,
+      "ba_so_canh": 1997,
+      "ba_thoi_gian_giay": 0.0088,
+      "ws_so_canh": 2000,
+      "ws_thoi_gian_giay": 0.0273,
+      "ws_ghi_chu": null,
+      "sir_er_40_buoc_giay": 0.0135
+    },
+    {
+      "n": 10000,
+      "er_so_canh": 19930,
+      "er_thoi_gian_giay": 0.0414,
+      "ba_so_canh": 19997,
+      "ba_thoi_gian_giay": 0.0768,
+      "ws_so_canh": 20000,
+      "ws_thoi_gian_giay": 1.9912,
+      "ws_ghi_chu": null,
+      "sir_er_40_buoc_giay": 0.1364
+    },
+    {
+      "n": 100000,
+      "er_so_canh": 201035,
+      "er_thoi_gian_giay": 0.3998,
+      "ba_so_canh": 199997,
+      "ba_thoi_gian_giay": 0.6409,
+      "ws_so_canh": null,
+      "ws_thoi_gian_giay": null,
+      "ws_ghi_chu": "Bo qua n=100000 vi sinh_ws hien quet ung vien O(n) moi lan noi lai.",
+      "sir_er_40_buoc_giay": 1.3038
+    }
+  ],
+  "mang_that": [
+    {
+      "ten": "SocioPatterns Hospital",
+      "so_dinh": 75,
+      "so_canh": 1139,
+      "k_10_phan_tram": 8,
+      "so_lan_chay": 50,
+      "beta": 0.15,
+      "gamma": 0.25,
+      "so_buoc": 50,
+      "chien_luoc": {
+        "none": {
+          "k": 0,
+          "tong_nhiem_tb": 71.96,
+          "ci95": 4.06,
+          "thoi_gian_chon_giay": 0.0,
+          "thoi_gian_mo_phong_giay": 0.0187
+        },
+        "random": {
+          "k": 8,
+          "tong_nhiem_tb": 64.16,
+          "ci95": 3.61,
+          "thoi_gian_chon_giay": 0.0001,
+          "thoi_gian_mo_phong_giay": 0.0178
+        },
+        "degree": {
+          "k": 8,
+          "tong_nhiem_tb": 63.66,
+          "ci95": 3.59,
+          "thoi_gian_chon_giay": 0.0001,
+          "thoi_gian_mo_phong_giay": 0.0184
+        },
+        "acquaintance": {
+          "k": 8,
+          "tong_nhiem_tb": 66.84,
+          "ci95": 0.1,
+          "thoi_gian_chon_giay": 0.0001,
+          "thoi_gian_mo_phong_giay": 0.0173
+        },
+        "articulation": {
+          "k": 8,
+          "tong_nhiem_tb": 62.56,
+          "ci95": 4.36,
+          "thoi_gian_chon_giay": 0.0014,
+          "thoi_gian_mo_phong_giay": 0.0172
+        },
+        "betweenness": {
+          "k": 8,
+          "tong_nhiem_tb": 62.3,
+          "ci95": 4.34,
+          "thoi_gian_chon_giay": 0.155,
+          "thoi_gian_mo_phong_giay": 0.0173
+        }
+      },
+      "ghi_chu": null
+    },
+    {
+      "ten": "SNAP ego-Facebook",
+      "so_dinh": 4039,
+      "so_canh": 88234,
+      "k_10_phan_tram": 404,
+      "so_lan_chay": 50,
+      "beta": 0.1,
+      "gamma": 0.25,
+      "so_buoc": 50,
+      "chien_luoc": {
+        "none": {
+          "k": 0,
+          "tong_nhiem_tb": 3518.46,
+          "ci95": 249.98,
+          "thoi_gian_chon_giay": 0.0,
+          "thoi_gian_mo_phong_giay": 1.8421
+        },
+        "random": {
+          "k": 404,
+          "tong_nhiem_tb": 2757.72,
+          "ci95": 309.6,
+          "thoi_gian_chon_giay": 0.0002,
+          "thoi_gian_mo_phong_giay": 1.8827
+        },
+        "degree": {
+          "k": 404,
+          "tong_nhiem_tb": 2356.26,
+          "ci95": 348.63,
+          "thoi_gian_chon_giay": 0.0026,
+          "thoi_gian_mo_phong_giay": 1.8806
+        },
+        "acquaintance": {
+          "k": 404,
+          "tong_nhiem_tb": 1943.0,
+          "ci95": 348.0,
+          "thoi_gian_chon_giay": 0.0049,
+          "thoi_gian_mo_phong_giay": 1.8789
+        },
+        "articulation": {
+          "k": 404,
+          "tong_nhiem_tb": 2257.88,
+          "ci95": 320.91,
+          "thoi_gian_chon_giay": 0.1207,
+          "thoi_gian_mo_phong_giay": 1.9449
+        }
+      },
+      "ghi_chu": "Bo qua Brandes betweenness tren SNAP ego-Facebook (n=4,039, m=88,234) do do phuc tap O(|V||E|)."
+    }
+  ]
+}

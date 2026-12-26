@@ -16,13 +16,14 @@ from core.tham_thau import chay_newman_ziff
 
 
 def tinh_tc_ly_thuyet(dau: np.ndarray) -> tuple[float, float, float]:
-    """Tinh <k>, <k^2> va nguong dich ly thuyet Tc = (<k^2> - <k>) / <k>."""
+    """Tinh <k>, <k^2> va nguong dich ly thuyet Tc = <k> / (<k^2> - <k>)."""
     bac = np.diff(dau).astype(np.float64)
     k_tb = float(np.mean(bac))
     k2_tb = float(np.mean(bac**2))
-    if k_tb == 0.0:
-        return 0.0, 0.0, 0.0
-    tc = (k2_tb - k_tb) / k_tb
+    mau = k2_tb - k_tb
+    if k_tb == 0.0 or mau <= 0.0:
+        return k_tb, k2_tb, 0.0
+    tc = k_tb / mau
     return k_tb, k2_tb, tc
 
 
@@ -105,9 +106,7 @@ def chay_thi_nghiem(
 
 
 def main() -> None:
-    # Mac dinh chay n = 2000 va n = 10000 (nhanh, du tieu chi >= 10000).
-    # Neu may khoe, ban co the them 100_000 vao danh sach duoi day.
-    cac_co_mang = [2_000, 10_000]
+    cac_co_mang = [2_000, 10_000, 100_000]
 
     du_lieu = chay_thi_nghiem(
         cac_co_mang=cac_co_mang,
