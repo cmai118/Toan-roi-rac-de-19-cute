@@ -54,3 +54,15 @@ def test_web_do_thi_3d_va_2d() -> None:
     assert "function setViewMode(" in html
     assert "function toggleAutoRotate(" in html
     assert "function computeForceLayout(" in html
+
+
+def test_web_phong_cach_tap_chi_va_tuong_tac_moi() -> None:
+    html = client.get("/").text
+    assert "Newsreader" in html
+    assert "#F7F5F0" in html
+    assert "function applyPreset(" in html
+    assert "function setClickMode(" in html
+    assert 'value="HOSPITAL"' in html
+    assert "🚀" not in html
+    assert "📊" not in html
+    assert "💡" not in html
