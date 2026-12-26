@@ -296,9 +296,22 @@
                             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span> V (Đã tiêm): <b id="cnt-V" class="font-mono">0</b></span>
                         </div>
                     </div>
-                    <div class="relative w-full h-[380px] sm:h-[420px] bg-slate-50">
-                        <canvas id="network-canvas" class="w-full h-full block"></canvas>
-                        <div id="mc-result-banner" class="hidden absolute top-3 left-3 right-3 sm:right-auto bg-indigo-900/95 text-white px-4 py-2.5 rounded-xl text-xs shadow-lg backdrop-blur-sm">
+                    <div id="network-stage" class="relative w-full h-[380px] sm:h-[420px] bg-slate-950 transition-colors duration-200 overflow-hidden">
+                        <canvas id="network-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+                        <!-- Thanh điều khiển góc nhìn 2D / 3D -->
+                        <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+                            <div class="flex bg-slate-900/75 backdrop-blur-sm border border-white/15 rounded-lg p-0.5 text-xs font-semibold shadow-sm" id="view-mode-group">
+                                <button id="btn-view-2d" onclick="setViewMode('2d')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-all">2D</button>
+                                <button id="btn-view-3d" onclick="setViewMode('3d')" class="px-2.5 py-1 rounded-md bg-blue-600 text-white shadow-sm transition-all">3D</button>
+                            </div>
+                            <button id="btn-auto-rotate" onclick="toggleAutoRotate()" class="px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white border border-white/15 text-xs font-semibold shadow-sm backdrop-blur-sm transition-all" title="Bật/tắt tự xoay">↻ Tự xoay</button>
+                            <button id="btn-reset-cam" onclick="resetCamera3D()" class="px-2 py-1 rounded-lg bg-slate-900/75 hover:bg-slate-800 text-slate-200 border border-white/15 text-xs font-semibold shadow-sm backdrop-blur-sm transition-all" title="Đặt lại góc nhìn 3D">⟲</button>
+                        </div>
+                        <div id="canvas-3d-hint" class="absolute bottom-2.5 left-3 z-10 text-[11px] text-slate-300/80 bg-slate-950/55 px-2.5 py-1 rounded-md backdrop-blur-sm pointer-events-none select-none">
+                            Kéo để xoay 360° • Cuộn để zoom • Di chuột lên đỉnh xem thông tin
+                        </div>
+                        <div id="node-tooltip" class="hidden pointer-events-none absolute z-20 bg-slate-900/95 text-white border border-white/15 px-2.5 py-1.5 rounded-lg shadow-lg text-xs font-mono whitespace-nowrap"></div>
+                        <div id="mc-result-banner" class="hidden absolute top-3 left-3 right-3 sm:right-auto z-10 bg-indigo-900/95 text-white px-4 py-2.5 rounded-xl text-xs shadow-lg backdrop-blur-sm">
                             <div class="font-bold mb-0.5">Kết quả Monte Carlo (200 lần chạy)</div>
                             <div id="mc-result-text"></div>
                         </div>
@@ -417,7 +430,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700 leading-relaxed">
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
                         <div class="font-semibold text-slate-900 mb-1">Không gian trạng thái trên đồ thị $G = (V, E)$:</div>
-                        Mỗi đỉnh $v \in V$ (với $|V| = N$) tại bước thời gian rời rạc $t \in \mathbb{N}$ nhận một trạng thái trong tập $\{S, I, R\}$ (mở rộng thêm $E$ trong chế độ SEIR). Tập hợp $V_0 \subseteq V$ với $|V_0| \le k$ được chọn tiêm chủng và chuyển thẳng sang trạng thái miễn dịch ($R$/$V$) tại $t = 0$.
+                        Mỗi đỉnh $v \in V$ (với $|V| = N$) tại bước thời gian rời rạc $t \in \mathbb{N}$ nhận một trạng thái trong tập $\{S, I, R\}$ (mở rộng thêm $E$ trong chế độ SEIR). Tập hợp $V_0 \subseteq V$ với $|V_0| \le k$ được chọn tiêm chủng và chuyển thẳng sang trạng thái miễn dịch ($R / V$) tại $t = 0$.
                     </div>
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
                         <div class="font-semibold text-slate-900 mb-1">Quy tắc chuyển trạng thái ngẫu nhiên:</div>
@@ -726,8 +739,10 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             if (num === 1) {
                 resizeCanvas();
                 drawNetwork();
-            } else if (num === 2) {
-                updateCompHeader();
+                syncRenderLoop();
+            } else {
+                stopRenderLoop();
+                if (num === 2) updateCompHeader();
             }
         }
 
@@ -987,10 +1002,32 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
         }
 
         // ============================================================
-        // 3. LAYOUT LỰC (FORCE-DIRECTED) & VẼ CANVAS
+        // 3. LAYOUT LỰC 3D (FORCE-DIRECTED) & VẼ CANVAS 2D / 3D
         // ============================================================
         const netCanvas = document.getElementById('network-canvas');
         const ctx = netCanvas.getContext('2d');
+
+        const view3D = {
+            enabled: true,
+            autoRotate: true,
+            yaw: 0.45,
+            pitch: 0.28,
+            zoom: 1.0,
+            dragging: false,
+            lastX: 0,
+            lastY: 0,
+            rafId: null,
+            hoveredNode: -1,
+            projected: []
+        };
+
+        const STATE_META = [
+            { label: 'S (Khỏe)', fill: '#3b82f6', hi: '#93c5fd', dark: '#1d4ed8' },
+            { label: 'E (Ủ bệnh)', fill: '#f59e0b', hi: '#fde68a', dark: '#b45309' },
+            { label: 'I (Đang nhiễm)', fill: '#f43f5e', hi: '#fda4af', dark: '#be123c' },
+            { label: 'R (Đã khỏi)', fill: '#94a3b8', hi: '#e2e8f0', dark: '#475569' },
+            { label: 'V (Đã tiêm)', fill: '#10b981', hi: '#6ee7b7', dark: '#047857' }
+        ];
 
         function resizeCanvas() {
             const rect = netCanvas.parentElement.getBoundingClientRect();
@@ -1002,62 +1039,98 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
 
         function computeForceLayout(g, seed) {
             const rng = createRNG(seed + 101);
-            const rect = netCanvas.parentElement.getBoundingClientRect();
-            const W = rect.width || 600;
-            const H = rect.height || 400;
-            const cx = W / 2, cy = H / 2;
-            const radius = Math.min(W, H) * 0.36;
+            const n = g.n;
+            const golden = Math.PI * (3 - Math.sqrt(5));
 
-            const pos = Array.from({ length: g.n }, (_, i) => {
-                const ang = (2 * Math.PI * i) / g.n + (rng() - 0.5) * 0.2;
-                const r = radius * (0.4 + 0.6 * rng());
-                return { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r };
+            // Khởi tạo trên hình cầu Fibonacci 3D kèm nhiễu nhẹ theo seed
+            const pos3d = Array.from({ length: n }, (_, i) => {
+                const y = n > 1 ? 1 - (i / (n - 1)) * 2 : 0;
+                const rRing = Math.sqrt(Math.max(0, 1 - y * y));
+                const theta = golden * i;
+                const rad = 0.55 + 0.45 * rng();
+                return {
+                    x: Math.cos(theta) * rRing * rad + (rng() - 0.5) * 0.12,
+                    y: y * rad + (rng() - 0.5) * 0.12,
+                    z: Math.sin(theta) * rRing * rad + (rng() - 0.5) * 0.12
+                };
             });
 
-            const area = W * H;
-            const kDist = Math.sqrt(area / Math.max(g.n, 1)) * 0.85;
-            const iters = g.n > 160 ? 55 : 90;
+            // Fruchterman–Reingold trong không gian 3D [-1, 1]^3
+            const k3d = Math.cbrt(8.0 / Math.max(n, 1)) * 0.72;
+            const iters = n > 160 ? 60 : 95;
 
             for (let it = 0; it < iters; it++) {
-                const disp = Array.from({ length: g.n }, () => ({ x: 0, y: 0 }));
-                const temp = (1 - it / iters) * (Math.min(W, H) * 0.12) + 0.5;
+                const disp = Array.from({ length: n }, () => ({ x: 0, y: 0, z: 0 }));
+                const temp = (1 - it / iters) * 0.24 + 0.008;
 
-                // Repulsion
-                for (let i = 0; i < g.n; i++) {
-                    for (let j = i + 1; j < g.n; j++) {
-                        let dx = pos[i].x - pos[j].x;
-                        let dy = pos[i].y - pos[j].y;
-                        let dist = Math.hypot(dx, dy) || 0.01;
-                        let force = (kDist * kDist) / dist;
-                        let fx = (dx / dist) * force;
-                        let fy = (dy / dist) * force;
-                        disp[i].x += fx; disp[i].y += fy;
-                        disp[j].x -= fx; disp[j].y -= fy;
+                // Lực đẩy Coulomb giữa các cặp đỉnh
+                for (let i = 0; i < n; i++) {
+                    const pi = pos3d[i];
+                    for (let j = i + 1; j < n; j++) {
+                        const pj = pos3d[j];
+                        const dx = pi.x - pj.x;
+                        const dy = pi.y - pj.y;
+                        const dz = pi.z - pj.z;
+                        const dist = Math.hypot(dx, dy, dz) || 0.005;
+                        const force = (k3d * k3d) / dist;
+                        const fx = (dx / dist) * force;
+                        const fy = (dy / dist) * force;
+                        const fz = (dz / dist) * force;
+                        disp[i].x += fx; disp[i].y += fy; disp[i].z += fz;
+                        disp[j].x -= fx; disp[j].y -= fy; disp[j].z -= fz;
                     }
                 }
-                // Attraction
+
+                // Lực hút lò xo dọc theo cạnh
                 for (const [u, v] of g.edges) {
-                    let dx = pos[u].x - pos[v].x;
-                    let dy = pos[u].y - pos[v].y;
-                    let dist = Math.hypot(dx, dy) || 0.01;
-                    let force = (dist * dist) / kDist;
-                    let fx = (dx / dist) * force;
-                    let fy = (dy / dist) * force;
-                    disp[u].x -= fx; disp[u].y -= fy;
-                    disp[v].x += fx; disp[v].y += fy;
+                    const pu = pos3d[u];
+                    const pv = pos3d[v];
+                    const dx = pu.x - pv.x;
+                    const dy = pu.y - pv.y;
+                    const dz = pu.z - pv.z;
+                    const dist = Math.hypot(dx, dy, dz) || 0.005;
+                    const force = (dist * dist) / k3d;
+                    const fx = (dx / dist) * force;
+                    const fy = (dy / dist) * force;
+                    const fz = (dz / dist) * force;
+                    disp[u].x -= fx; disp[u].y -= fy; disp[u].z -= fz;
+                    disp[v].x += fx; disp[v].y += fy; disp[v].z += fz;
                 }
-                // Gravity + update
-                for (let i = 0; i < g.n; i++) {
-                    disp[i].x += (cx - pos[i].x) * 0.08;
-                    disp[i].y += (cy - pos[i].y) * 0.08;
-                    let d = Math.hypot(disp[i].x, disp[i].y) || 0.01;
-                    pos[i].x += (disp[i].x / d) * Math.min(d, temp);
-                    pos[i].y += (disp[i].y / d) * Math.min(d, temp);
-                    pos[i].x = Math.max(18, Math.min(W - 18, pos[i].x));
-                    pos[i].y = Math.max(18, Math.min(H - 18, pos[i].y));
+
+                // Kéo nhẹ về tâm (0, 0, 0) để đồ thị cân đối, không văng ra biên
+                for (let i = 0; i < n; i++) {
+                    const p = pos3d[i];
+                    disp[i].x -= p.x * 0.16;
+                    disp[i].y -= p.y * 0.16;
+                    disp[i].z -= p.z * 0.16;
+                    const d = Math.hypot(disp[i].x, disp[i].y, disp[i].z) || 0.005;
+                    const step = Math.min(d, temp);
+                    p.x += (disp[i].x / d) * step;
+                    p.y += (disp[i].y / d) * step;
+                    p.z += (disp[i].z / d) * step;
                 }
             }
-            g.pos = pos;
+
+            // Đưa trọng tâm về (0, 0, 0) và chuẩn hóa bán kính về [-1, 1]
+            let mx = 0, my = 0, mz = 0;
+            for (let i = 0; i < n; i++) {
+                mx += pos3d[i].x; my += pos3d[i].y; mz += pos3d[i].z;
+            }
+            if (n > 0) { mx /= n; my /= n; mz /= n; }
+            let maxR = 0.001;
+            for (let i = 0; i < n; i++) {
+                pos3d[i].x -= mx; pos3d[i].y -= my; pos3d[i].z -= mz;
+                const r = Math.hypot(pos3d[i].x, pos3d[i].y, pos3d[i].z);
+                if (r > maxR) maxR = r;
+            }
+            for (let i = 0; i < n; i++) {
+                pos3d[i].x /= maxR;
+                pos3d[i].y /= maxR;
+                pos3d[i].z /= maxR;
+            }
+
+            g.pos3d = pos3d;
+            g.pos = pos3d.map(p => ({ x: p.x, y: p.y }));
         }
 
         // States: 0 = S, 1 = E, 2 = I, 3 = R (recovered), 4 = V (vaccinated)
@@ -1069,48 +1142,387 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             const H = rect.height || 400;
             ctx.clearRect(0, 0, W, H);
 
+            if (!graph.pos3d || graph.pos3d.length !== graph.n) return;
+
+            if (view3D.enabled) {
+                drawNetwork3D(W, H);
+            } else {
+                drawNetwork2D(W, H);
+            }
+        }
+
+        function drawNetwork3D(W, H) {
+            const cx = W / 2;
+            const cy = H / 2;
+            const baseR = Math.min(W, H) * 0.37 * view3D.zoom;
+            const camDist = 3.2;
+
+            // Nền không gian 3D tối dịu mắt
+            const bgGrad = ctx.createRadialGradient(cx, cy, baseR * 0.08, cx, cy, Math.max(W, H) * 0.72);
+            bgGrad.addColorStop(0, '#13223b');
+            bgGrad.addColorStop(0.65, '#091122');
+            bgGrad.addColorStop(1, '#020617');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Vòng định hướng không gian mờ
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, baseR * 1.02, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, baseR * 1.02, Math.max(6, Math.abs(Math.sin(view3D.pitch)) * baseR * 1.02), 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const cosY = Math.cos(view3D.yaw);
+            const sinY = Math.sin(view3D.yaw);
+            const cosP = Math.cos(view3D.pitch);
+            const sinP = Math.sin(view3D.pitch);
+
+            // Xoay và chiếu phối cảnh toàn bộ đỉnh
+            const projected = new Array(graph.n);
+            for (let i = 0; i < graph.n; i++) {
+                const p = graph.pos3d[i];
+                const x1 = p.x * cosY + p.z * sinY;
+                const z1 = -p.x * sinY + p.z * cosY;
+                const y2 = p.y * cosP - z1 * sinP;
+                const z2 = p.y * sinP + z1 * cosP;
+                const scale = camDist / Math.max(0.6, camDist - z2);
+                const rBase = Math.min(11.5, 4.0 + Math.sqrt(graph.degrees[i] || 0) * 1.4);
+                projected[i] = {
+                    idx: i,
+                    x: cx + x1 * baseR * scale,
+                    y: cy - y2 * baseR * scale,
+                    z: z2,
+                    scale,
+                    r: rBase * scale * Math.sqrt(view3D.zoom)
+                };
+            }
+            view3D.projected = projected;
+
+            // Vẽ cạnh với độ mờ theo chiều sâu
+            for (const [u, v] of graph.edges) {
+                const pu = projected[u];
+                const pv = projected[v];
+                const avgZ = (pu.z + pv.z) * 0.5;
+                const depthAlpha = Math.max(0.08, Math.min(0.46, 0.23 + avgZ * 0.16));
+                const hot = nodeStates[u] === 2 || nodeStates[v] === 2;
+                ctx.beginPath();
+                ctx.moveTo(pu.x, pu.y);
+                ctx.lineTo(pv.x, pv.y);
+                if (hot) {
+                    ctx.strokeStyle = `rgba(251, 113, 133, ${Math.min(0.75, depthAlpha + 0.28).toFixed(3)})`;
+                    ctx.lineWidth = 1.25;
+                } else {
+                    ctx.strokeStyle = `rgba(148, 163, 184, ${depthAlpha.toFixed(3)})`;
+                    ctx.lineWidth = avgZ > 0.2 ? 1.15 : 0.8;
+                }
+                ctx.stroke();
+            }
+
+            // Sắp xếp đỉnh theo chiều sâu (vẽ xa trước, gần sau)
+            const order = projected.slice().sort((a, b) => a.z - b.z);
+            const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
+
+            for (const p of order) {
+                const st = nodeStates[p.idx] || 0;
+                const meta = STATE_META[st] || STATE_META[0];
+                const depthFade = Math.max(0.42, Math.min(1.0, 0.72 + p.z * 0.28));
+                const r = Math.max(2.2, p.r);
+
+                ctx.save();
+                ctx.globalAlpha = depthFade;
+
+                // Quầng sáng cho đỉnh đang nhiễm (I) hoặc đã tiêm (V)
+                if (st === 2) {
+                    const haloR = r + 4.5 + pulse * 3.0;
+                    const halo = ctx.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, haloR);
+                    halo.addColorStop(0, 'rgba(244, 63, 94, 0.58)');
+                    halo.addColorStop(1, 'rgba(244, 63, 94, 0)');
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+                    ctx.fillStyle = halo;
+                    ctx.fill();
+                } else if (st === 4) {
+                    const haloR = r + 4.2;
+                    const halo = ctx.createRadialGradient(p.x, p.y, r * 0.6, p.x, p.y, haloR);
+                    halo.addColorStop(0, 'rgba(16, 185, 129, 0.48)');
+                    halo.addColorStop(1, 'rgba(16, 185, 129, 0)');
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+                    ctx.fillStyle = halo;
+                    ctx.fill();
+                }
+
+                // Khối cầu 3D có điểm sáng phản xạ
+                const sphere = ctx.createRadialGradient(
+                    p.x - r * 0.34,
+                    p.y - r * 0.34,
+                    r * 0.1,
+                    p.x,
+                    p.y,
+                    r
+                );
+                sphere.addColorStop(0, meta.hi);
+                sphere.addColorStop(0.55, meta.fill);
+                sphere.addColorStop(1, meta.dark);
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = sphere;
+                ctx.fill();
+
+                if (p.idx === view3D.hoveredNode) {
+                    ctx.lineWidth = 2.2;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+                } else if (st === 4) {
+                    ctx.lineWidth = 1.4;
+                    ctx.strokeStyle = 'rgba(209, 250, 229, 0.9)';
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawNetwork2D(W, H) {
+            const pad = 28;
+            const halfW = Math.max(40, W / 2 - pad);
+            const halfH = Math.max(40, H / 2 - pad);
+            const cx = W / 2;
+            const cy = H / 2;
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, W, H);
+
+            // Tính lại tọa độ căn giữa theo kích thước hiện tại (không dính viền)
+            let maxX = 0.001, maxY = 0.001;
+            for (const p of graph.pos3d) {
+                if (Math.abs(p.x) > maxX) maxX = Math.abs(p.x);
+                if (Math.abs(p.y) > maxY) maxY = Math.abs(p.y);
+            }
+            const scale = Math.min(halfW / maxX, halfH / maxY);
+
+            const projected = new Array(graph.n);
+            for (let i = 0; i < graph.n; i++) {
+                const p = graph.pos3d[i];
+                const r = Math.min(11, 3.8 + Math.sqrt(graph.degrees[i] || 0) * 1.35);
+                projected[i] = {
+                    idx: i,
+                    x: cx + p.x * scale,
+                    y: cy - p.y * scale,
+                    z: 0,
+                    scale: 1,
+                    r
+                };
+            }
+            view3D.projected = projected;
+
             // Edges
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.40)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             for (const [u, v] of graph.edges) {
-                const p1 = graph.pos[u];
-                const p2 = graph.pos[v];
-                if (!p1 || !p2) continue;
+                const p1 = projected[u];
+                const p2 = projected[v];
                 ctx.moveTo(p1.x, p1.y);
                 ctx.lineTo(p2.x, p2.y);
             }
             ctx.stroke();
 
             // Nodes
-            const colors = ['#3b82f6', '#fbbf24', '#f43f5e', '#94a3b8', '#10b981'];
             for (let i = 0; i < graph.n; i++) {
-                const p = graph.pos[i];
-                if (!p) continue;
+                const p = projected[i];
                 const st = nodeStates[i] || 0;
-                const r = Math.min(11, 3.8 + Math.sqrt(graph.degrees[i] || 0) * 1.35);
+                const meta = STATE_META[st] || STATE_META[0];
 
                 if (st === 4) {
                     ctx.beginPath();
-                    ctx.arc(p.x, p.y, r + 3, 0, Math.PI * 2);
+                    ctx.arc(p.x, p.y, p.r + 3, 0, Math.PI * 2);
                     ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
                     ctx.fill();
                 } else if (st === 2) {
                     ctx.beginPath();
-                    ctx.arc(p.x, p.y, r + 3.5, 0, Math.PI * 2);
+                    ctx.arc(p.x, p.y, p.r + 3.5, 0, Math.PI * 2);
                     ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
                     ctx.fill();
                 }
 
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-                ctx.fillStyle = colors[st];
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = meta.fill;
                 ctx.fill();
-                ctx.lineWidth = st === 4 ? 2 : 1.2;
-                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = i === view3D.hoveredNode ? 2.4 : (st === 4 ? 2 : 1.2);
+                ctx.strokeStyle = i === view3D.hoveredNode ? '#0f172a' : '#ffffff';
                 ctx.stroke();
             }
         }
+
+        function stopRenderLoop() {
+            if (view3D.rafId !== null) {
+                cancelAnimationFrame(view3D.rafId);
+                view3D.rafId = null;
+            }
+        }
+
+        function renderFrame() {
+            const tab1Visible = !document.getElementById('tab-1').classList.contains('hidden');
+            if (!tab1Visible || !view3D.enabled || (!view3D.autoRotate && simTimer === null)) {
+                view3D.rafId = null;
+                return;
+            }
+            if (view3D.autoRotate && !view3D.dragging) {
+                view3D.yaw += 0.0055;
+            }
+            drawNetwork();
+            view3D.rafId = requestAnimationFrame(renderFrame);
+        }
+
+        function syncRenderLoop() {
+            const tab1Visible = !document.getElementById('tab-1').classList.contains('hidden');
+            const needLoop = tab1Visible && view3D.enabled && (view3D.autoRotate || simTimer !== null);
+            if (needLoop && view3D.rafId === null) {
+                view3D.rafId = requestAnimationFrame(renderFrame);
+            } else if (!needLoop) {
+                stopRenderLoop();
+            }
+        }
+
+        function setViewMode(mode) {
+            view3D.enabled = (mode === '3d');
+            const stage = document.getElementById('network-stage');
+            const btn2d = document.getElementById('btn-view-2d');
+            const btn3d = document.getElementById('btn-view-3d');
+            const btnAuto = document.getElementById('btn-auto-rotate');
+            const btnReset = document.getElementById('btn-reset-cam');
+            const hint = document.getElementById('canvas-3d-hint');
+            const group = document.getElementById('view-mode-group');
+
+            if (view3D.enabled) {
+                stage.classList.remove('bg-slate-50');
+                stage.classList.add('bg-slate-950');
+                netCanvas.classList.add('cursor-grab', 'active:cursor-grabbing');
+                group.classList.remove('bg-white/90', 'border-slate-200');
+                group.classList.add('bg-slate-900/75', 'border-white/15');
+                btn3d.className = 'px-2.5 py-1 rounded-md bg-blue-600 text-white shadow-sm transition-all';
+                btn2d.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-all';
+                btnAuto.classList.remove('hidden');
+                btnReset.classList.remove('hidden');
+                hint.classList.remove('hidden');
+            } else {
+                stage.classList.remove('bg-slate-950');
+                stage.classList.add('bg-slate-50');
+                netCanvas.classList.remove('cursor-grab', 'active:cursor-grabbing');
+                group.classList.remove('bg-slate-900/75', 'border-white/15');
+                group.classList.add('bg-white/90', 'border-slate-200');
+                btn2d.className = 'px-2.5 py-1 rounded-md bg-blue-600 text-white shadow-sm transition-all';
+                btn3d.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-all';
+                btnAuto.classList.add('hidden');
+                btnReset.classList.add('hidden');
+                hint.classList.add('hidden');
+            }
+            drawNetwork();
+            syncRenderLoop();
+        }
+
+        function toggleAutoRotate() {
+            view3D.autoRotate = !view3D.autoRotate;
+            const btn = document.getElementById('btn-auto-rotate');
+            if (view3D.autoRotate) {
+                btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white border border-white/15 text-xs font-semibold shadow-sm backdrop-blur-sm transition-all';
+            } else {
+                btn.className = 'px-2.5 py-1 rounded-lg bg-slate-900/75 hover:bg-slate-800 text-slate-300 border border-white/15 text-xs font-semibold shadow-sm backdrop-blur-sm transition-all';
+            }
+            syncRenderLoop();
+        }
+
+        function resetCamera3D() {
+            view3D.yaw = 0.45;
+            view3D.pitch = 0.28;
+            view3D.zoom = 1.0;
+            drawNetwork();
+        }
+
+        function updateNodeTooltip(clientX, clientY) {
+            const tooltip = document.getElementById('node-tooltip');
+            const rect = netCanvas.getBoundingClientRect();
+            const mx = clientX - rect.left;
+            const my = clientY - rect.top;
+
+            let best = null;
+            let bestDist = Infinity;
+            for (const p of view3D.projected) {
+                const hitR = Math.max(8, p.r + 3);
+                const d = Math.hypot(mx - p.x, my - p.y);
+                if (d <= hitR && d < bestDist) {
+                    bestDist = d;
+                    best = p;
+                }
+            }
+
+            if (best && !view3D.dragging) {
+                view3D.hoveredNode = best.idx;
+                const st = nodeStates[best.idx] || 0;
+                const meta = STATE_META[st] || STATE_META[0];
+                tooltip.textContent = `Đỉnh #${best.idx} • Bậc ${graph.degrees[best.idx] || 0} • ${meta.label}`;
+                const left = Math.min(rect.width - 180, Math.max(8, mx + 14));
+                const top = Math.max(8, my - 34);
+                tooltip.style.left = `${left}px`;
+                tooltip.style.top = `${top}px`;
+                tooltip.classList.remove('hidden');
+            } else {
+                view3D.hoveredNode = -1;
+                tooltip.classList.add('hidden');
+            }
+        }
+
+        netCanvas.addEventListener('pointerdown', (e) => {
+            if (!view3D.enabled) return;
+            view3D.dragging = true;
+            view3D.lastX = e.clientX;
+            view3D.lastY = e.clientY;
+            netCanvas.setPointerCapture(e.pointerId);
+            document.getElementById('node-tooltip').classList.add('hidden');
+        });
+
+        netCanvas.addEventListener('pointermove', (e) => {
+            if (view3D.dragging && view3D.enabled) {
+                const dx = e.clientX - view3D.lastX;
+                const dy = e.clientY - view3D.lastY;
+                view3D.lastX = e.clientX;
+                view3D.lastY = e.clientY;
+                view3D.yaw += dx * 0.008;
+                view3D.pitch = Math.max(-1.45, Math.min(1.45, view3D.pitch + dy * 0.008));
+                drawNetwork();
+                return;
+            }
+            updateNodeTooltip(e.clientX, e.clientY);
+            if (!view3D.autoRotate || !view3D.enabled) drawNetwork();
+        });
+
+        netCanvas.addEventListener('pointerup', (e) => {
+            if (!view3D.dragging) return;
+            view3D.dragging = false;
+            if (netCanvas.hasPointerCapture(e.pointerId)) {
+                netCanvas.releasePointerCapture(e.pointerId);
+            }
+        });
+
+        netCanvas.addEventListener('pointerleave', () => {
+            view3D.dragging = false;
+            view3D.hoveredNode = -1;
+            document.getElementById('node-tooltip').classList.add('hidden');
+            if (!view3D.autoRotate || !view3D.enabled) drawNetwork();
+        });
+
+        netCanvas.addEventListener('wheel', (e) => {
+            if (!view3D.enabled) return;
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.09 : 0.92;
+            view3D.zoom = Math.max(0.55, Math.min(2.4, view3D.zoom * factor));
+            drawNetwork();
+        }, { passive: false });
 
         // ============================================================
         // 4. BIỂU ĐỒ CHART.JS
@@ -1803,6 +2215,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
         window.onload = function() {
             initCharts();
             generateAndRenderNetwork();
+            syncRenderLoop();
             const tab3 = document.getElementById('tab-3');
             if (tab3 && typeof renderMathInElement === 'function') {
                 renderMathInElement(tab3, {
