@@ -12,17 +12,17 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <!-- Google Fonts: Inter & Noto Sans Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        mono: ['Noto Sans Mono', 'monospace'],
                     },
                     colors: {
                         primary: {
@@ -41,8 +41,27 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
+            background-color: #F4F6F8;
+            color: #14263E;
+        }
+        /* Số liệu giao diện dùng chữ số bình thường (số 0 tròn trơn, căn đều cột) */
+        body .font-mono {
+            font-family: 'Inter', sans-serif !important;
+            font-variant-numeric: tabular-nums;
+        }
+        pre, code, body pre.font-mono, body code.font-mono {
+            font-family: 'Noto Sans Mono', monospace !important;
+        }
+        .tab-btn {
+            border-bottom: 2px solid transparent;
+            color: #9FB3C8;
+        }
+        .tab-btn:hover {
+            color: #FFFFFF;
+        }
+        .tab-btn.active-tab {
+            color: #FFFFFF;
+            border-bottom-color: #D9822B;
         }
         canvas {
             user-select: none;
@@ -68,32 +87,45 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <header class="bg-[#14263E] border-b border-[#0D1A2B] sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between pt-3.5 pb-2.5 md:pb-0 gap-4">
+                <div class="flex items-center gap-3 md:pb-3 min-w-0">
+                    <div class="w-10 h-10 flex items-center justify-center text-white shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" fill="none" viewBox="0 0 36 36" stroke="currentColor" stroke-width="1.5">
+                            <line x1="18" y1="7" x2="9" y2="14" stroke-opacity="0.8"/>
+                            <line x1="18" y1="7" x2="27" y2="13" stroke-opacity="0.8"/>
+                            <line x1="9" y1="14" x2="18" y2="18" stroke-opacity="0.85"/>
+                            <line x1="27" y1="13" x2="18" y2="18" stroke-opacity="0.85"/>
+                            <line x1="18" y1="18" x2="10" y2="27" stroke-opacity="0.8"/>
+                            <line x1="18" y1="18" x2="26" y2="27" stroke-opacity="0.8"/>
+                            <line x1="9" y1="14" x2="10" y2="27" stroke-opacity="0.55"/>
+                            <line x1="27" y1="13" x2="26" y2="27" stroke-opacity="0.55"/>
+                            <circle cx="18" cy="7" r="2.6" fill="#14263E" stroke="currentColor"/>
+                            <circle cx="9" cy="14" r="2.4" fill="#14263E" stroke="currentColor"/>
+                            <circle cx="27" cy="13" r="2.4" fill="#14263E" stroke="currentColor"/>
+                            <circle cx="18" cy="18" r="3.2" fill="#FFFFFF" stroke="currentColor"/>
+                            <circle cx="10" cy="27" r="2.3" fill="#14263E" stroke="currentColor"/>
+                            <circle cx="26" cy="27" r="2.5" fill="#14263E" stroke="currentColor"/>
                         </svg>
                     </div>
-                    <div>
-                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">EpiNet <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 ml-1 align-middle">Đề tài 19 • Toán rời rạc</span></h1>
-                        <p class="text-xs text-slate-500">Mô phỏng lây lan dịch bệnh theo mô hình SIR/SEIR trên mạng tiếp xúc & so sánh chiến lược tiêm chủng</p>
+                    <div class="min-w-0 max-w-md">
+                        <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">EpiNet <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/15 ml-1.5 align-middle">Đề tài 19 • Toán rời rạc</span></h1>
+                        <p class="text-xs text-[#9FB3C8] mt-0.5 leading-snug">Mô phỏng lây lan dịch bệnh theo mô hình SIR/SEIR trên mạng tiếp xúc & so sánh chiến lược tiêm chủng</p>
                     </div>
                 </div>
                 <!-- Navigation Tabs -->
-                <nav class="flex bg-slate-100 p-1 rounded-xl self-start md:self-auto" role="tablist">
-                    <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-blue-700 shadow-sm">
+                <nav class="flex items-center gap-3 sm:gap-4 self-start md:self-end shrink-0 overflow-x-auto max-w-full" role="tablist">
+                    <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn active-tab px-1 pb-3 pt-1 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors">
                         1. Mạng & Mô phỏng SIR
                     </button>
-                    <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                    <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn px-1 pb-3 pt-1 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors">
                         2. So sánh 5 chiến lược
                     </button>
-                    <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                    <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn px-1 pb-3 pt-1 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors">
                         3. Lý thuyết & Lean 4
                     </button>
-                    <button id="tab-btn-4" onclick="switchTab(4)" class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                    <button id="tab-btn-4" onclick="switchTab(4)" class="tab-btn px-1 pb-3 pt-1 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors">
                         4. Mạng nhiều lớp (T7)
                     </button>
                 </nav>
@@ -114,17 +146,17 @@
             <!-- Bảng điều khiển bên trái -->
             <aside class="lg:col-span-4 space-y-5">
                 <!-- Cấu hình mạng -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <h2 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-blue-600"></span> Cấu trúc Mạng (F1)
+                <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
+                        <h2 class="font-bold text-[#14263E] text-sm uppercase tracking-wider">
+                            Cấu trúc Mạng (F1)
                         </h2>
-                        <span id="current-net-badge" class="text-xs font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">BA</span>
+                        <span id="current-net-badge" class="text-xs font-mono bg-[#F1F5F9] text-[#14263E] border border-[#E2E8F0] px-2 py-0.5 rounded">BA</span>
                     </div>
 
                     <div>
                         <label for="net-type" class="block text-xs font-semibold text-slate-700 mb-1.5">Loại mạng tiếp xúc</label>
-                        <select id="net-type" onchange="onNetworkTypeChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        <select id="net-type" onchange="onNetworkTypeChange()" class="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#14263E] focus:ring-2 focus:ring-[#14263E]/20 focus:border-[#14263E] outline-none">
                             <option value="BA" selected>Barabási–Albert (BA - Phi tỷ lệ / Hub)</option>
                             <option value="ER">Erdős–Rényi (ER - Ngẫu nhiên)</option>
                             <option value="WS">Watts–Strogatz (WS - Thế giới nhỏ)</option>
@@ -135,54 +167,54 @@
                         <div>
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>Số đỉnh (N)</span>
-                                <span id="val-N" class="text-blue-600 font-mono">120</span>
+                                <span id="val-N" class="text-[#14263E] font-mono">120</span>
                             </label>
-                            <input type="range" id="param-N" min="30" max="250" step="5" value="120" oninput="document.getElementById('val-N').textContent=this.value" class="w-full accent-blue-600">
+                            <input type="range" id="param-N" min="30" max="250" step="5" value="120" oninput="document.getElementById('val-N').textContent=this.value" class="w-full accent-[#14263E]">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Seed cố định</label>
-                            <input type="number" id="param-seed" value="42" class="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-mono focus:ring-2 focus:ring-blue-500 outline-none">
+                            <input type="number" id="param-seed" value="42" class="w-full rounded-md border border-[#CBD5E1] px-2.5 py-1 text-sm font-mono text-[#14263E] focus:ring-2 focus:ring-[#14263E]/20 focus:border-[#14263E] outline-none">
                         </div>
                     </div>
 
                     <!-- Tham số đặc trưng theo loại mạng -->
-                    <div id="net-specific-params" class="space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                    <div id="net-specific-params" class="space-y-3 bg-[#F4F6F8] p-3 rounded-md border border-[#E2E8F0]">
                         <!-- BA -->
                         <div id="param-ba-wrap">
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>Số cạnh gắn mới (m)</span>
-                                <span id="val-ba-m" class="text-blue-600 font-mono">2</span>
+                                <span id="val-ba-m" class="text-[#14263E] font-mono">2</span>
                             </label>
-                            <input type="range" id="param-ba-m" min="1" max="5" step="1" value="2" oninput="document.getElementById('val-ba-m').textContent=this.value" class="w-full accent-blue-600">
+                            <input type="range" id="param-ba-m" min="1" max="5" step="1" value="2" oninput="document.getElementById('val-ba-m').textContent=this.value" class="w-full accent-[#14263E]">
                         </div>
                         <!-- ER -->
                         <div id="param-er-wrap" class="hidden">
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>Xác suất tạo cạnh (p)</span>
-                                <span id="val-er-p" class="text-blue-600 font-mono">0.04</span>
+                                <span id="val-er-p" class="text-[#14263E] font-mono">0.04</span>
                             </label>
-                            <input type="range" id="param-er-p" min="0.01" max="0.20" step="0.01" value="0.04" oninput="document.getElementById('val-er-p').textContent=this.value" class="w-full accent-blue-600">
+                            <input type="range" id="param-er-p" min="0.01" max="0.20" step="0.01" value="0.04" oninput="document.getElementById('val-er-p').textContent=this.value" class="w-full accent-[#14263E]">
                         </div>
                         <!-- WS -->
                         <div id="param-ws-wrap" class="hidden space-y-2">
                             <div>
                                 <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                     <span>Số láng giềng chẵn (k)</span>
-                                    <span id="val-ws-k" class="text-blue-600 font-mono">4</span>
+                                    <span id="val-ws-k" class="text-[#14263E] font-mono">4</span>
                                 </label>
-                                <input type="range" id="param-ws-k" min="2" max="10" step="2" value="4" oninput="document.getElementById('val-ws-k').textContent=this.value" class="w-full accent-blue-600">
+                                <input type="range" id="param-ws-k" min="2" max="10" step="2" value="4" oninput="document.getElementById('val-ws-k').textContent=this.value" class="w-full accent-[#14263E]">
                             </div>
                             <div>
                                 <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                     <span>Xác suất nối lại (p)</span>
-                                    <span id="val-ws-p" class="text-blue-600 font-mono">0.15</span>
+                                    <span id="val-ws-p" class="text-[#14263E] font-mono">0.15</span>
                                 </label>
-                                <input type="range" id="param-ws-p" min="0" max="1" step="0.05" value="0.15" oninput="document.getElementById('val-ws-p').textContent=this.value" class="w-full accent-blue-600">
+                                <input type="range" id="param-ws-p" min="0" max="1" step="0.05" value="0.15" oninput="document.getElementById('val-ws-p').textContent=this.value" class="w-full accent-[#14263E]">
                             </div>
                         </div>
                     </div>
 
-                    <button onclick="generateAndRenderNetwork()" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-sm transition-all text-sm flex items-center justify-center gap-2">
+                    <button onclick="generateAndRenderNetwork()" class="w-full py-2.5 px-4 bg-[#14263E] hover:bg-[#1E3A5F] active:scale-[0.99] text-white font-semibold rounded-md transition-all text-sm flex items-center justify-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
@@ -191,42 +223,46 @@
                 </div>
 
                 <!-- Tham số dịch tễ & Tiêm chủng -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <h2 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Dịch tễ & Tiêm chủng (F2, F3)
+                <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
+                        <h2 class="font-bold text-[#14263E] text-sm uppercase tracking-wider">
+                            Dịch tễ & Tiêm chủng (F2, F3)
                         </h2>
-                        <div class="flex bg-slate-100 rounded-lg p-0.5 text-xs font-semibold">
-                            <button id="mode-sir" onclick="setModelMode('SIR')" class="px-2 py-0.5 rounded-md bg-white text-slate-800 shadow-sm">SIR</button>
-                            <button id="mode-seir" onclick="setModelMode('SEIR')" class="px-2 py-0.5 rounded-md text-slate-500">SEIR</button>
+                        <div class="flex bg-[#F1F5F9] border border-[#E2E8F0] rounded-md p-0.5 text-xs font-semibold">
+                            <button id="mode-sir" onclick="setModelMode('SIR')" class="px-2 py-0.5 rounded bg-white text-[#14263E] shadow-sm">SIR</button>
+                            <button id="mode-seir" onclick="setModelMode('SEIR')" class="px-2 py-0.5 rounded text-slate-500">SEIR</button>
                         </div>
                     </div>
+
+                    <p id="seir-note" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 leading-relaxed">
+                        <b>SEIR:</b> <b>E (Ủ bệnh)</b> là giai đoạn đã phơi nhiễm nhưng chưa lây sang người khác; mỗi bước đỉnh E chuyển sang I với xác suất σ = 0.45.
+                    </p>
 
                     <div class="space-y-3">
                         <div>
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>Xác suất lây (β)</span>
-                                <span id="val-beta" class="text-rose-600 font-mono">0.30</span>
+                                <span id="val-beta" class="text-[#14263E] font-mono">0.30</span>
                             </label>
-                            <input type="range" id="param-beta" min="0.05" max="0.90" step="0.05" value="0.30" oninput="document.getElementById('val-beta').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-rose-500">
+                            <input type="range" id="param-beta" min="0.05" max="0.90" step="0.05" value="0.30" oninput="document.getElementById('val-beta').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-[#14263E]">
                         </div>
                         <div>
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>Xác suất khỏi (γ)</span>
-                                <span id="val-gamma" class="text-slate-600 font-mono">0.20</span>
+                                <span id="val-gamma" class="text-[#14263E] font-mono">0.20</span>
                             </label>
-                            <input type="range" id="param-gamma" min="0.05" max="0.90" step="0.05" value="0.20" oninput="document.getElementById('val-gamma').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-slate-600">
+                            <input type="range" id="param-gamma" min="0.05" max="0.90" step="0.05" value="0.20" oninput="document.getElementById('val-gamma').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-[#14263E]">
                         </div>
                         <div>
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>Số liều vaccine (k)</span>
-                                <span id="val-k" class="text-emerald-600 font-mono">10</span>
+                                <span id="val-k" class="text-[#0F766E] font-mono">10</span>
                             </label>
-                            <input type="range" id="param-k" min="0" max="50" step="1" value="10" oninput="document.getElementById('val-k').textContent=this.value; resetSimulation();" class="w-full accent-emerald-600">
+                            <input type="range" id="param-k" min="0" max="50" step="1" value="10" oninput="document.getElementById('val-k').textContent=this.value; resetSimulation();" class="w-full accent-[#0F766E]">
                         </div>
                         <div>
                             <label for="strategy-select" class="block text-xs font-semibold text-slate-700 mb-1.5">Chiến lược tiêm chủng</label>
-                            <select id="strategy-select" onchange="resetSimulation()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <select id="strategy-select" onchange="resetSimulation()" class="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#14263E] focus:ring-2 focus:ring-[#14263E]/20 focus:border-[#14263E] outline-none">
                                 <option value="none">1. Không tiêm</option>
                                 <option value="random">2. Ngẫu nhiên (Random)</option>
                                 <option value="degree" selected>3. Theo bậc (Degree centrality)</option>
@@ -239,17 +275,17 @@
 
                     <!-- Nút điều khiển mô phỏng -->
                     <div class="grid grid-cols-2 gap-2 pt-2">
-                        <button id="btn-play" onclick="togglePlay()" class="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-sm">
+                        <button id="btn-play" onclick="togglePlay()" class="py-2 px-3 bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold rounded-md text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
                             <span id="btn-play-icon">▶</span> <span id="btn-play-text">Chạy hoạt cảnh</span>
                         </button>
-                        <button onclick="stepSimulation()" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
+                        <button onclick="stepSimulation()" class="py-2 px-3 bg-[#F4F6F8] hover:bg-[#E7ECF2] text-[#14263E] border border-[#D9DFE7] font-semibold rounded-md text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
                             ⏭ Bước tiếp
                         </button>
-                        <button onclick="resetSimulation()" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
+                        <button onclick="resetSimulation()" class="py-2 px-3 bg-[#F4F6F8] hover:bg-[#E7ECF2] text-[#14263E] border border-[#D9DFE7] font-semibold rounded-md text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
                             ↺ Đặt lại (t=0)
                         </button>
-                        <button onclick="runMonteCarloSingle()" class="py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-sm">
-                            📊 Monte Carlo (200)
+                        <button onclick="runMonteCarloSingle()" class="py-2 px-3 bg-[#14263E] hover:bg-[#1E3A5F] text-white font-semibold rounded-md text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
+                            📊 Monte Carlo (100)
                         </button>
                     </div>
                 </div>
@@ -258,61 +294,61 @@
             <!-- Khu vực chính bên phải -->
             <div class="lg:col-span-8 space-y-5">
                 <!-- Thẻ thống kê mạng (F1) -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0]">
+                    <div class="p-4">
                         <div class="text-xs font-medium text-slate-500 mb-1">Số cạnh |E|</div>
-                        <div id="stat-edges" class="text-xl sm:text-2xl font-bold text-slate-900 font-mono">0</div>
+                        <div id="stat-edges" class="text-xl sm:text-2xl font-bold text-[#14263E] font-mono">0</div>
                         <div class="text-[11px] text-slate-400 mt-0.5">Mạng vô hướng đơn</div>
                     </div>
-                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="p-4">
                         <div class="text-xs font-medium text-slate-500 mb-1">Bậc trung bình ⟨k⟩</div>
-                        <div id="stat-avg-deg" class="text-xl sm:text-2xl font-bold text-blue-600 font-mono">0.00</div>
+                        <div id="stat-avg-deg" class="text-xl sm:text-2xl font-bold text-[#14263E] font-mono">0.00</div>
                         <div class="text-[11px] text-slate-400 mt-0.5">⟨k⟩ = 2|E|/N</div>
                     </div>
-                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="p-4">
                         <div class="text-xs font-medium text-slate-500 mb-1">Hệ số phân cụm C</div>
-                        <div id="stat-clustering" class="text-xl sm:text-2xl font-bold text-indigo-600 font-mono">0.000</div>
+                        <div id="stat-clustering" class="text-xl sm:text-2xl font-bold text-[#14263E] font-mono">0.000</div>
                         <div class="text-[11px] text-slate-400 mt-0.5">Clustering trung bình</div>
                     </div>
-                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="p-4">
                         <div class="text-xs font-medium text-slate-500 mb-1">Ngưỡng dịch lý thuyết T<sub>c</sub></div>
-                        <div id="stat-tc" class="text-xl sm:text-2xl font-bold text-rose-600 font-mono">0.000</div>
+                        <div id="stat-tc" class="text-xl sm:text-2xl font-bold text-[#14263E] font-mono">0.000</div>
                         <div class="text-[11px] text-slate-400 mt-0.5">⟨k⟩ / (⟨k²⟩ − ⟨k⟩)</div>
                     </div>
                 </div>
 
                 <!-- Canvas đồ thị tương tác -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+                <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] overflow-hidden">
+                    <div class="px-5 py-3 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 bg-[#FCFDFE]">
                         <div class="flex items-center gap-3">
-                            <span class="font-bold text-sm text-slate-800">Mạng tiếp xúc (t = <span id="sim-time" class="font-mono text-blue-600">0</span>)</span>
-                            <span id="sim-status-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Sẵn sàng</span>
+                            <span class="font-bold text-sm text-[#14263E]">Mạng tiếp xúc (t = <span id="sim-time" class="font-mono text-[#14263E]">0</span>)</span>
+                            <span id="sim-status-badge" class="text-xs font-semibold px-2 py-0.5 rounded bg-[#EEF2F6] text-[#14263E]">Sẵn sàng</span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> S (Khỏe): <b id="cnt-S" class="font-mono">0</b></span>
-                            <span id="legend-E" class="hidden flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span> E (Ủ bệnh): <b id="cnt-E" class="font-mono">0</b></span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> I (Đang nhiễm): <b id="cnt-I" class="font-mono">0</b></span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-400"></span> R (Đã khỏi): <b id="cnt-R" class="font-mono">0</b></span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span> V (Đã tiêm): <b id="cnt-V" class="font-mono">0</b></span>
+                        <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> S (Khỏe): <b id="cnt-S" class="font-mono text-[#14263E]">0</b></span>
+                            <span id="legend-E" class="hidden flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> E (Ủ bệnh): <b id="cnt-E" class="font-mono text-[#14263E]">0</b></span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> I (Đang nhiễm): <b id="cnt-I" class="font-mono text-[#14263E]">0</b></span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> R (Đã khỏi): <b id="cnt-R" class="font-mono text-[#14263E]">0</b></span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span> V (Đã tiêm): <b id="cnt-V" class="font-mono text-[#14263E]">0</b></span>
                         </div>
                     </div>
-                    <div id="network-stage" class="relative w-full h-[380px] sm:h-[420px] bg-slate-950 transition-colors duration-200 overflow-hidden">
+                    <div id="network-stage" class="relative w-full h-[380px] sm:h-[420px] bg-[#0A1527] transition-colors duration-200 overflow-hidden">
                         <canvas id="network-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
                         <!-- Thanh điều khiển góc nhìn 2D / 3D -->
                         <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-                            <div class="flex bg-slate-900/75 backdrop-blur-sm border border-white/15 rounded-lg p-0.5 text-xs font-semibold shadow-sm" id="view-mode-group">
-                                <button id="btn-view-2d" onclick="setViewMode('2d')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-all">2D</button>
-                                <button id="btn-view-3d" onclick="setViewMode('3d')" class="px-2.5 py-1 rounded-md bg-blue-600 text-white shadow-sm transition-all">3D</button>
+                            <div class="flex bg-[#14263E]/85 backdrop-blur-sm border border-white/15 rounded-md p-0.5 text-xs font-semibold" id="view-mode-group">
+                                <button id="btn-view-2d" onclick="setViewMode('2d')" class="px-2.5 py-1 rounded text-slate-300 hover:text-white transition-all">2D</button>
+                                <button id="btn-view-3d" onclick="setViewMode('3d')" class="px-2.5 py-1 rounded bg-white/20 text-white transition-all">3D</button>
                             </div>
-                            <button id="btn-auto-rotate" onclick="toggleAutoRotate()" class="px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white border border-white/15 text-xs font-semibold shadow-sm backdrop-blur-sm transition-all" title="Bật/tắt tự xoay">↻ Tự xoay</button>
-                            <button id="btn-reset-cam" onclick="resetCamera3D()" class="px-2 py-1 rounded-lg bg-slate-900/75 hover:bg-slate-800 text-slate-200 border border-white/15 text-xs font-semibold shadow-sm backdrop-blur-sm transition-all" title="Đặt lại góc nhìn 3D">⟲</button>
+                            <button id="btn-auto-rotate" onclick="toggleAutoRotate()" class="px-2.5 py-1 rounded-md bg-[#0F766E]/90 hover:bg-[#0F766E] text-white border border-white/15 text-xs font-semibold backdrop-blur-sm transition-all" title="Bật/tắt tự xoay">↻ Tự xoay</button>
+                            <button id="btn-reset-cam" onclick="resetCamera3D()" class="px-2 py-1 rounded-md bg-[#14263E]/85 hover:bg-[#1E3A5F] text-slate-200 border border-white/15 text-xs font-semibold backdrop-blur-sm transition-all" title="Đặt lại góc nhìn 3D">⟲</button>
                         </div>
-                        <div id="canvas-3d-hint" class="absolute bottom-2.5 left-3 z-10 text-[11px] text-slate-300/80 bg-slate-950/55 px-2.5 py-1 rounded-md backdrop-blur-sm pointer-events-none select-none">
+                        <div id="canvas-3d-hint" class="absolute bottom-2.5 left-3 z-10 text-[11px] text-slate-300/85 bg-[#060D18]/65 px-2.5 py-1 rounded backdrop-blur-sm pointer-events-none select-none">
                             Kéo để xoay 360° • Cuộn để zoom • Di chuột lên đỉnh xem thông tin
                         </div>
-                        <div id="node-tooltip" class="hidden pointer-events-none absolute z-20 bg-slate-900/95 text-white border border-white/15 px-2.5 py-1.5 rounded-lg shadow-lg text-xs font-mono whitespace-nowrap"></div>
-                        <div id="mc-result-banner" class="hidden absolute top-3 left-3 right-3 sm:right-auto z-10 bg-indigo-900/95 text-white px-4 py-2.5 rounded-xl text-xs shadow-lg backdrop-blur-sm">
-                            <div class="font-bold mb-0.5">Kết quả Monte Carlo (200 lần chạy)</div>
+                        <div id="node-tooltip" class="hidden pointer-events-none absolute z-20 bg-[#14263E]/95 text-white border border-white/15 px-2.5 py-1.5 rounded-md shadow-lg text-xs font-mono whitespace-nowrap"></div>
+                        <div id="mc-result-banner" class="hidden absolute top-3 left-3 right-3 sm:right-auto z-10 bg-[#14263E]/95 text-white border border-white/15 px-4 py-2.5 rounded-md text-xs shadow-lg backdrop-blur-sm">
+                            <div class="font-bold mb-0.5">Kết quả Monte Carlo (100 lần chạy)</div>
                             <div id="mc-result-text"></div>
                         </div>
                     </div>
@@ -320,14 +356,14 @@
 
                 <!-- Biểu đồ đường cong dịch & Phân bố bậc -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                        <h3 class="text-sm font-bold text-slate-800 mb-3">Đường cong dịch bệnh theo thời gian</h3>
+                    <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] p-4">
+                        <h3 class="text-sm font-bold text-[#14263E] mb-3">Đường cong dịch bệnh theo thời gian</h3>
                         <div class="h-56 relative">
                             <canvas id="sir-chart"></canvas>
                         </div>
                     </div>
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                        <h3 class="text-sm font-bold text-slate-800 mb-3">Phân bố bậc của mạng (Histogram)</h3>
+                    <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] p-4">
+                        <h3 class="text-sm font-bold text-[#14263E] mb-3">Phân bố bậc của mạng (Histogram)</h3>
                         <div class="h-56 relative">
                             <canvas id="deg-chart"></canvas>
                         </div>
@@ -338,18 +374,18 @@
 
         <!-- TAB 2: So sánh 5 chiến lược tiêm chủng (F4) -->
         <section id="tab-2" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] p-5">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900">Thực nghiệm So sánh 5 Chiến lược Tiêm chủng (F4)</h2>
+                        <h2 class="text-lg font-bold text-[#14263E]">Thực nghiệm So sánh 5 Chiến lược Tiêm chủng (F4)</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                            Chạy mô phỏng Monte Carlo trên mạng hiện tại (<span id="comp-net-info" class="font-semibold text-blue-700">BA, N=120</span>) với tham số <span id="comp-epi-info" class="font-mono text-slate-700">β=0.30, γ=0.20</span> để đánh giá số ca từng nhiễm trung bình khi tăng dần số liều vaccine <i>k</i>.
+                            Chạy mô phỏng Monte Carlo trên mạng hiện tại (<span id="comp-net-info" class="font-semibold text-[#14263E]">BA, N=120</span>) với tham số <span id="comp-epi-info" class="font-mono text-slate-700">β=0.30, γ=0.20</span> để đánh giá số ca từng nhiễm trung bình khi tăng dần số liều vaccine <i>k</i>.
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Số lần lặp MC</label>
-                            <select id="comp-trials" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold">
+                            <select id="comp-trials" class="rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-semibold text-[#14263E]">
                                 <option value="50">50 lần</option>
                                 <option value="100" selected>100 lần</option>
                                 <option value="200">200 lần</option>
@@ -357,13 +393,13 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Ngân sách k<sub>max</sub></label>
-                            <select id="comp-kmax" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold">
+                            <select id="comp-kmax" class="rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-semibold text-[#14263E]">
                                 <option value="20">20 liều</option>
                                 <option value="30">30 liều</option>
                                 <option value="40" selected>40 liều</option>
                             </select>
                         </div>
-                        <button id="btn-run-comp" onclick="runComparisonExperiment()" class="self-end py-2.5 px-5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-sm text-sm transition-all flex items-center gap-2">
+                        <button id="btn-run-comp" onclick="runComparisonExperiment()" class="self-end py-2.5 px-5 bg-[#14263E] hover:bg-[#1E3A5F] text-white font-semibold rounded-md text-sm transition-all flex items-center gap-2">
                             <span>🚀 Chạy thực nghiệm so sánh 5 chiến lược</span>
                         </button>
                     </div>
@@ -374,38 +410,38 @@
                         <span id="comp-progress-label">Đang tính toán...</span>
                         <span id="comp-progress-pct" class="font-mono">0%</span>
                     </div>
-                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div id="comp-progress-bar" class="h-full bg-blue-600 transition-all duration-150" style="width: 0%"></div>
+                    <div class="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+                        <div id="comp-progress-bar" class="h-full bg-[#14263E] transition-all duration-150" style="width: 0%"></div>
                     </div>
                 </div>
             </div>
 
             <!-- Biểu đồ so sánh -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                    <h3 class="text-sm font-bold text-slate-800 mb-4">Số người từng nhiễm trung bình theo số liều vaccine (k)</h3>
+                <div class="lg:col-span-8 bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] p-5">
+                    <h3 class="text-sm font-bold text-[#14263E] mb-4">Số người từng nhiễm trung bình theo số liều vaccine (k)</h3>
                     <div class="h-80 relative">
                         <canvas id="comparison-chart"></canvas>
                     </div>
                 </div>
                 <div class="lg:col-span-4 space-y-5">
                     <!-- Nhận xét tự động -->
-                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl border border-blue-200 p-5 shadow-sm">
-                        <h3 class="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
+                    <div class="bg-[#F4F7FA] rounded-lg border border-[#D9DFE7] border-l-4 border-l-[#14263E] p-5">
+                        <h3 class="text-sm font-bold text-[#14263E] mb-2 flex items-center gap-2">
                             <span>💡</span> Nhận xét khoa học tự động
                         </h3>
-                        <p id="auto-insight" class="text-xs sm:text-sm text-blue-900/90 leading-relaxed">
+                        <p id="auto-insight" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
                             Nhấn nút <b>"Chạy thực nghiệm so sánh 5 chiến lược"</b> ở trên để hệ thống thực hiện quét tham số <i>k</i> bằng Monte Carlo và tự động phân tích hiệu quả của từng thuật toán trên cấu trúc mạng hiện tại.
                         </p>
                     </div>
                     <!-- Bảng số liệu tổng hợp -->
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="px-4 py-3 border-b border-slate-100 bg-slate-50">
-                            <h3 class="text-sm font-bold text-slate-800">Tổng hợp tại k = <span id="table-k-val" class="font-mono text-blue-600">20</span></h3>
+                    <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] overflow-hidden">
+                        <div class="px-4 py-3 border-b border-[#E2E8F0] bg-[#FCFDFE]">
+                            <h3 class="text-sm font-bold text-[#14263E]">Tổng hợp tại k = <span id="table-k-val" class="font-mono text-[#14263E]">20</span></h3>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-xs text-left">
-                                <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                                <thead class="bg-[#F4F6F8] text-slate-600 font-semibold border-b border-[#E2E8F0]">
                                     <tr>
                                         <th class="px-4 py-2.5">Chiến lược</th>
                                         <th class="px-3 py-2.5 text-right">TB nhiễm</th>
@@ -425,28 +461,28 @@
         <!-- TAB 3: Lý thuyết (T1-T6) & Chứng minh Lean 4 -->
         <section id="tab-3" class="tab-content hidden space-y-6">
             <!-- Mô hình hình thức M1 -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-                <h2 class="text-lg font-bold text-slate-900 mb-3">1. Mô hình hình thức M1 (Mạng tiếp xúc & Quá trình SIR)</h2>
+            <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] p-6">
+                <h2 class="text-lg font-bold text-[#14263E] mb-3">1. Mô hình hình thức M1 (Mạng tiếp xúc & Quá trình SIR)</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700 leading-relaxed">
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                        <div class="font-semibold text-slate-900 mb-1">Không gian trạng thái trên đồ thị $G = (V, E)$:</div>
+                    <div class="bg-[#F4F6F8] p-4 rounded-md border border-[#E2E8F0]">
+                        <div class="font-semibold text-[#14263E] mb-1">Không gian trạng thái trên đồ thị $G = (V, E)$:</div>
                         Mỗi đỉnh $v \in V$ (với $|V| = N$) tại bước thời gian rời rạc $t \in \mathbb{N}$ nhận một trạng thái trong tập $\{S, I, R\}$ (mở rộng thêm $E$ trong chế độ SEIR). Tập hợp $V_0 \subseteq V$ với $|V_0| \le k$ được chọn tiêm chủng và chuyển thẳng sang trạng thái miễn dịch ($R / V$) tại $t = 0$.
                     </div>
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                        <div class="font-semibold text-slate-900 mb-1">Quy tắc chuyển trạng thái ngẫu nhiên:</div>
+                    <div class="bg-[#F4F6F8] p-4 rounded-md border border-[#E2E8F0]">
+                        <div class="font-semibold text-[#14263E] mb-1">Quy tắc chuyển trạng thái ngẫu nhiên:</div>
                         Mỗi đỉnh đang nhiễm $u \in I(t)$ truyền bệnh độc lập sang láng giềng khỏe $v \in N(u) \cap S(t)$ với xác suất $\beta$ trên mỗi cạnh; đồng thời hồi phục sang $R$ với xác suất $\gamma$. Do đó xác suất một đỉnh khỏe $v$ bị lây tại bước $t$ là $1 - (1 - \beta)^{m_v(t)}$ với $m_v(t) = |N(v) \cap I(t)|$.
                     </div>
                 </div>
             </div>
 
             <!-- Bảng tổng hợp T1–T6 -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 bg-slate-50">
-                    <h2 class="text-lg font-bold text-slate-900">2. Tổng hợp 6 Thuật toán & Chứng minh Lý thuyết (T1–T6)</h2>
+            <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#E2E8F0] bg-[#FCFDFE]">
+                    <h2 class="text-lg font-bold text-[#14263E]">2. Tổng hợp 6 Thuật toán & Chứng minh Lý thuyết (T1–T6)</h2>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left">
-                        <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                        <thead class="bg-[#F4F6F8] text-slate-700 font-semibold border-b border-[#E2E8F0]">
                             <tr>
                                 <th class="px-5 py-3 w-16">Mã</th>
                                 <th class="px-5 py-3 w-56">Thuật toán / Định lý</th>
@@ -454,34 +490,34 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700">
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-mono font-bold text-blue-700">T1</td>
-                                <td class="px-5 py-3 font-semibold text-slate-900">Batagelj–Brandes</td>
+                            <tr class="hover:bg-[#F8FAFC]">
+                                <td class="px-5 py-3 font-mono font-bold text-[#14263E]">T1</td>
+                                <td class="px-5 py-3 font-semibold text-[#14263E]">Batagelj–Brandes</td>
                                 <td class="px-5 py-3">Sinh mạng ngẫu nhiên Erdős–Rényi thưa trong thời gian $O(|V| + |E|)$ bằng cách nhảy khoảng cách hình học thay vì duyệt mọi cặp đỉnh $O(N^2)$.</td>
                             </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-mono font-bold text-blue-700">T2</td>
-                                <td class="px-5 py-3 font-semibold text-slate-900">Brandes & Tarjan</td>
+                            <tr class="hover:bg-[#F8FAFC]">
+                                <td class="px-5 py-3 font-mono font-bold text-[#14263E]">T2</td>
+                                <td class="px-5 py-3 font-semibold text-[#14263E]">Brandes & Tarjan</td>
                                 <td class="px-5 py-3">Tính độ trung gian (Betweenness centrality) trong $O(N|E|)$ bằng thuật toán Brandes (BFS + truy hồi) và tìm đỉnh cắt (Articulation points) trong $O(N+|E|)$ bằng DFS Tarjan.</td>
                             </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-mono font-bold text-blue-700">T3</td>
-                                <td class="px-5 py-3 font-semibold text-slate-900">Ghép nối SIR & Thẩm thấu cạnh</td>
+                            <tr class="hover:bg-[#F8FAFC]">
+                                <td class="px-5 py-3 font-mono font-bold text-[#14263E]">T3</td>
+                                <td class="px-5 py-3 font-semibold text-[#14263E]">Ghép nối SIR & Thẩm thấu cạnh</td>
                                 <td class="px-5 py-3">Phân phối kích thước cuối của dịch SIR rời rạc khi $\gamma = 1$ có thể ghép nối chính xác với bài toán thẩm thấu cạnh (Bond Percolation) có xác suất giữ cạnh là $\beta$.</td>
                             </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-mono font-bold text-blue-700">T4</td>
-                                <td class="px-5 py-3 font-semibold text-slate-900">Newman–Ziff Union-Find</td>
+                            <tr class="hover:bg-[#F8FAFC]">
+                                <td class="px-5 py-3 font-mono font-bold text-[#14263E]">T4</td>
+                                <td class="px-5 py-3 font-semibold text-[#14263E]">Newman–Ziff Union-Find</td>
                                 <td class="px-5 py-3">Duy trì thành phần liên thông lớn nhất (GCC) khi thêm cạnh ngẫu nhiên trong thời gian gần tuyến tính $O(|E|\alpha(N))$ để ước tính điểm gãy thẩm thấu.</td>
                             </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-mono font-bold text-blue-700">T5</td>
-                                <td class="px-5 py-3 font-semibold text-slate-900">Thuật toán Gillespie</td>
+                            <tr class="hover:bg-[#F8FAFC]">
+                                <td class="px-5 py-3 font-mono font-bold text-[#14263E]">T5</td>
+                                <td class="px-5 py-3 font-semibold text-[#14263E]">Thuật toán Gillespie</td>
                                 <td class="px-5 py-3">Mô phỏng chính xác chuỗi Markov thời gian liên tục (CTMC) của SIR bằng cách lấy mẫu thời gian chờ $\Delta t \sim \mathrm{Exp}(\Lambda)$ và chọn sự kiện tỷ lệ với tốc độ tức thời.</td>
                             </tr>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-mono font-bold text-blue-700">T6</td>
-                                <td class="px-5 py-3 font-semibold text-slate-900">Ngưỡng dịch $T_c$ & Tính dưới môđun</td>
+                            <tr class="hover:bg-[#F8FAFC]">
+                                <td class="px-5 py-3 font-mono font-bold text-[#14263E]">T6</td>
+                                <td class="px-5 py-3 font-semibold text-[#14263E]">Ngưỡng dịch $T_c$ & Tính dưới môđun</td>
                                 <td class="px-5 py-3">Ngưỡng dịch xấp xỉ trường trung bình không đồng nhất $T_c = \frac{\langle k \rangle}{\langle k^2 \rangle - \langle k \rangle}$. Trên mạng phi tỷ lệ BA, $\langle k^2 \rangle \to \infty \implies T_c \to 0$. Hàm mục tiêu số ca cứu được <strong>không</strong> có tính dưới môđun, do đó thuật toán tham lam <strong>không</strong> có bảo đảm tỷ lệ xấp xỉ $1 - 1/e$.</td>
                             </tr>
                         </tbody>
@@ -492,10 +528,10 @@
             <!-- Code Blocks: Lean 4 & Python -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Lean 4 -->
-                <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden flex flex-col">
-                    <div class="px-4 py-3 bg-slate-800/80 flex items-center justify-between border-b border-slate-700">
+                <div class="bg-[#0F1C2E] rounded-lg border border-[#1E3350] overflow-hidden flex flex-col">
+                    <div class="px-4 py-3 bg-[#14263E] flex items-center justify-between border-b border-white/10">
                         <span class="text-xs font-mono font-semibold text-emerald-400">lean4 • lean/EpinetLean/Theorems.lean (Không có sorry)</span>
-                        <button onclick="copyCode('lean-code', 'Đã sao chép mã Lean 4!')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium transition-all">Copy</button>
+                        <button onclick="copyCode('lean-code', 'Đã sao chép mã Lean 4!')" class="text-xs px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-100 font-medium transition-all">Copy</button>
                     </div>
                     <pre id="lean-code" class="p-4 text-xs font-mono text-slate-100 overflow-x-auto leading-relaxed flex-1">import EpinetLean.Basic
 import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -518,10 +554,10 @@ end EpiNet</pre>
                 </div>
 
                 <!-- Python Colab -->
-                <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden flex flex-col">
-                    <div class="px-4 py-3 bg-slate-800/80 flex items-center justify-between border-b border-slate-700">
-                        <span class="text-xs font-mono font-semibold text-blue-400">python • epinet_core_colab.py</span>
-                        <button onclick="copyCode('python-code', 'Đã sao chép mã Python!')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium transition-all">Copy</button>
+                <div class="bg-[#0F1C2E] rounded-lg border border-[#1E3350] overflow-hidden flex flex-col">
+                    <div class="px-4 py-3 bg-[#14263E] flex items-center justify-between border-b border-white/10">
+                        <span class="text-xs font-mono font-semibold text-blue-300">python • epinet_core_colab.py</span>
+                        <button onclick="copyCode('python-code', 'Đã sao chép mã Python!')" class="text-xs px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-100 font-medium transition-all">Copy</button>
                     </div>
                     <pre id="python-code" class="p-4 text-xs font-mono text-slate-100 overflow-x-auto leading-relaxed flex-1">import random
 import networkx as nx
@@ -581,10 +617,10 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
         <!-- TAB 4: Mạng nhiều lớp (T7) -->
         <section id="tab-4" class="tab-content hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-                    <div class="border-b border-slate-100 pb-3">
-                        <h2 class="font-bold text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Cấu hình Mạng 3 Lớp (T7)
+                <aside class="lg:col-span-4 bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] p-5 space-y-4">
+                    <div class="border-b border-[#E2E8F0] pb-2.5">
+                        <h2 class="font-bold text-[#14263E] text-sm uppercase tracking-wider">
+                            Cấu hình Mạng 3 Lớp (T7)
                         </h2>
                         <p class="text-xs text-slate-500 mt-1">
                             Xác suất lây gộp giữa hai người gặp nhau ở nhiều lớp: 1 − Π(1 − β<sub>i</sub>). Đặt hai lớp bằng 0 để đối chiếu với mô hình một lớp.
@@ -595,37 +631,37 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                         <div>
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>Số người (N)</span>
-                                <span id="val-ml-N" class="text-indigo-600 font-mono">120</span>
+                                <span id="val-ml-N" class="text-[#14263E] font-mono">120</span>
                             </label>
-                            <input type="range" id="ml-N" min="20" max="400" step="10" value="120" oninput="document.getElementById('val-ml-N').textContent=this.value" class="w-full accent-indigo-600">
+                            <input type="range" id="ml-N" min="20" max="400" step="10" value="120" oninput="document.getElementById('val-ml-N').textContent=this.value" class="w-full accent-[#14263E]">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Seed cố định</label>
-                            <input type="number" id="ml-seed" value="42" class="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <input type="number" id="ml-seed" value="42" class="w-full rounded-md border border-[#CBD5E1] px-2.5 py-1 text-sm font-mono text-[#14263E] focus:ring-2 focus:ring-[#14263E]/20 focus:border-[#14263E] outline-none">
                         </div>
                     </div>
 
-                    <div class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                    <div class="space-y-3 bg-[#F4F6F8] p-3.5 rounded-md border border-[#E2E8F0]">
                         <div>
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>β Gia đình</span>
-                                <span id="val-ml-beta-gd" class="text-rose-600 font-mono">0.35</span>
+                                <span id="val-ml-beta-gd" class="text-[#14263E] font-mono">0.35</span>
                             </label>
-                            <input type="range" id="ml-beta-gd" min="0" max="1" step="0.05" value="0.35" oninput="document.getElementById('val-ml-beta-gd').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-rose-500">
+                            <input type="range" id="ml-beta-gd" min="0" max="1" step="0.05" value="0.35" oninput="document.getElementById('val-ml-beta-gd').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-[#14263E]">
                         </div>
                         <div>
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>β Trường học</span>
-                                <span id="val-ml-beta-th" class="text-amber-600 font-mono">0.15</span>
+                                <span id="val-ml-beta-th" class="text-[#14263E] font-mono">0.15</span>
                             </label>
-                            <input type="range" id="ml-beta-th" min="0" max="1" step="0.05" value="0.15" oninput="document.getElementById('val-ml-beta-th').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-amber-500">
+                            <input type="range" id="ml-beta-th" min="0" max="1" step="0.05" value="0.15" oninput="document.getElementById('val-ml-beta-th').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-[#14263E]">
                         </div>
                         <div>
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>β Nơi làm việc</span>
-                                <span id="val-ml-beta-nlv" class="text-blue-600 font-mono">0.10</span>
+                                <span id="val-ml-beta-nlv" class="text-[#14263E] font-mono">0.10</span>
                             </label>
-                            <input type="range" id="ml-beta-nlv" min="0" max="1" step="0.05" value="0.10" oninput="document.getElementById('val-ml-beta-nlv').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-blue-500">
+                            <input type="range" id="ml-beta-nlv" min="0" max="1" step="0.05" value="0.10" oninput="document.getElementById('val-ml-beta-nlv').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-[#14263E]">
                         </div>
                     </div>
 
@@ -633,13 +669,13 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                         <div>
                             <label class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
                                 <span>Xác suất khỏi (γ)</span>
-                                <span id="val-ml-gamma" class="text-slate-600 font-mono">0.20</span>
+                                <span id="val-ml-gamma" class="text-[#14263E] font-mono">0.20</span>
                             </label>
-                            <input type="range" id="ml-gamma" min="0.05" max="1" step="0.05" value="0.20" oninput="document.getElementById('val-ml-gamma').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-slate-600">
+                            <input type="range" id="ml-gamma" min="0.05" max="1" step="0.05" value="0.20" oninput="document.getElementById('val-ml-gamma').textContent=parseFloat(this.value).toFixed(2)" class="w-full accent-[#14263E]">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Số lần lặp MC</label>
-                            <select id="ml-trials" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-sm font-semibold">
+                            <select id="ml-trials" class="w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-sm font-semibold text-[#14263E]">
                                 <option value="30">30 lần</option>
                                 <option value="100" selected>100 lần</option>
                                 <option value="200">200 lần</option>
@@ -647,35 +683,35 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                         </div>
                     </div>
 
-                    <button id="btn-run-ml" onclick="runMultilayerExperiment()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm text-sm transition-all">
+                    <button id="btn-run-ml" onclick="runMultilayerExperiment()" class="w-full py-2.5 px-4 bg-[#14263E] hover:bg-[#1E3A5F] text-white font-semibold rounded-md text-sm transition-all">
                         Chạy mô phỏng mạng 3 lớp
                     </button>
                 </aside>
 
                 <div class="lg:col-span-8 space-y-5">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0]">
+                        <div class="p-4">
                             <div class="text-xs font-medium text-slate-500 mb-1">Cạnh Gia đình</div>
-                            <div id="ml-stat-gd" class="text-xl font-bold text-rose-600 font-mono">—</div>
+                            <div id="ml-stat-gd" class="text-xl font-bold text-[#14263E] font-mono">—</div>
                         </div>
-                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="p-4">
                             <div class="text-xs font-medium text-slate-500 mb-1">Cạnh Trường học</div>
-                            <div id="ml-stat-th" class="text-xl font-bold text-amber-600 font-mono">—</div>
+                            <div id="ml-stat-th" class="text-xl font-bold text-[#14263E] font-mono">—</div>
                         </div>
-                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="p-4">
                             <div class="text-xs font-medium text-slate-500 mb-1">Cạnh Nơi làm việc</div>
-                            <div id="ml-stat-nlv" class="text-xl font-bold text-blue-600 font-mono">—</div>
+                            <div id="ml-stat-nlv" class="text-xl font-bold text-[#14263E] font-mono">—</div>
                         </div>
-                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="p-4">
                             <div class="text-xs font-medium text-slate-500 mb-1">Cạnh chồng lớp</div>
-                            <div id="ml-stat-overlap" class="text-xl font-bold text-indigo-600 font-mono">—</div>
+                            <div id="ml-stat-overlap" class="text-xl font-bold text-[#14263E] font-mono">—</div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                    <div class="bg-white rounded-lg border border-[#D9DFE7] shadow-[0_1px_2px_rgba(20,38,62,0.04)] p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-sm font-bold text-slate-800">Đường cong SIR trung bình (dải tin cậy 95% cho I)</h3>
-                            <span id="ml-result-summary" class="text-xs font-mono text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">Chưa chạy</span>
+                            <h3 class="text-sm font-bold text-[#14263E]">Đường cong SIR trung bình (dải tin cậy 95% cho I)</h3>
+                            <span id="ml-result-summary" class="text-xs font-mono text-[#14263E] bg-[#EEF2F6] px-2.5 py-1 rounded">Chưa chạy</span>
                         </div>
                         <div class="h-80 relative">
                             <canvas id="ml-chart"></canvas>
@@ -687,7 +723,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-auto">
+    <footer class="bg-white border-t border-[#D9DFE7] mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <span>Dự án <b>EpiNet</b> • Đề tài 19 (Toán rời rạc) — Mô hình SIR/SEIR trên mạng tiếp xúc</span>
             <span>Hoạt động hoàn toàn trên trình duyệt (Pure JS + Tailwind CSS + Chart.js)</span>
@@ -730,12 +766,10 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(`tab-${num}`).classList.remove('hidden');
             document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
-                btn.classList.add('text-slate-600');
+                btn.classList.remove('active-tab');
             });
             const active = document.getElementById(`tab-btn-${num}`);
-            active.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
-            active.classList.remove('text-slate-600');
+            active.classList.add('active-tab');
             if (num === 1) {
                 resizeCanvas();
                 drawNetwork();
@@ -1159,9 +1193,9 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
 
             // Nền không gian 3D tối dịu mắt
             const bgGrad = ctx.createRadialGradient(cx, cy, baseR * 0.08, cx, cy, Math.max(W, H) * 0.72);
-            bgGrad.addColorStop(0, '#13223b');
-            bgGrad.addColorStop(0.65, '#091122');
-            bgGrad.addColorStop(1, '#020617');
+            bgGrad.addColorStop(0, '#102038');
+            bgGrad.addColorStop(0.65, '#0A1527');
+            bgGrad.addColorStop(1, '#060D18');
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, W, H);
 
@@ -1401,23 +1435,23 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
 
             if (view3D.enabled) {
                 stage.classList.remove('bg-slate-50');
-                stage.classList.add('bg-slate-950');
+                stage.classList.add('bg-[#0A1527]');
                 netCanvas.classList.add('cursor-grab', 'active:cursor-grabbing');
                 group.classList.remove('bg-white/90', 'border-slate-200');
-                group.classList.add('bg-slate-900/75', 'border-white/15');
-                btn3d.className = 'px-2.5 py-1 rounded-md bg-blue-600 text-white shadow-sm transition-all';
-                btn2d.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-all';
+                group.classList.add('bg-[#14263E]/85', 'border-white/15');
+                btn3d.className = 'px-2.5 py-1 rounded bg-white/20 text-white transition-all';
+                btn2d.className = 'px-2.5 py-1 rounded text-slate-300 hover:text-white transition-all';
                 btnAuto.classList.remove('hidden');
                 btnReset.classList.remove('hidden');
                 hint.classList.remove('hidden');
             } else {
-                stage.classList.remove('bg-slate-950');
+                stage.classList.remove('bg-[#0A1527]');
                 stage.classList.add('bg-slate-50');
                 netCanvas.classList.remove('cursor-grab', 'active:cursor-grabbing');
-                group.classList.remove('bg-slate-900/75', 'border-white/15');
+                group.classList.remove('bg-[#14263E]/85', 'border-white/15');
                 group.classList.add('bg-white/90', 'border-slate-200');
-                btn2d.className = 'px-2.5 py-1 rounded-md bg-blue-600 text-white shadow-sm transition-all';
-                btn3d.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-all';
+                btn2d.className = 'px-2.5 py-1 rounded bg-[#14263E] text-white transition-all';
+                btn3d.className = 'px-2.5 py-1 rounded text-slate-600 hover:text-[#14263E] transition-all';
                 btnAuto.classList.add('hidden');
                 btnReset.classList.add('hidden');
                 hint.classList.add('hidden');
@@ -1430,9 +1464,9 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             view3D.autoRotate = !view3D.autoRotate;
             const btn = document.getElementById('btn-auto-rotate');
             if (view3D.autoRotate) {
-                btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white border border-white/15 text-xs font-semibold shadow-sm backdrop-blur-sm transition-all';
+                btn.className = 'px-2.5 py-1 rounded-md bg-[#0F766E]/90 hover:bg-[#0F766E] text-white border border-white/15 text-xs font-semibold backdrop-blur-sm transition-all';
             } else {
-                btn.className = 'px-2.5 py-1 rounded-lg bg-slate-900/75 hover:bg-slate-800 text-slate-300 border border-white/15 text-xs font-semibold shadow-sm backdrop-blur-sm transition-all';
+                btn.className = 'px-2.5 py-1 rounded-md bg-[#14263E]/85 hover:bg-[#1E3A5F] text-slate-300 border border-white/15 text-xs font-semibold backdrop-blur-sm transition-all';
             }
             syncRenderLoop();
         }
@@ -1567,7 +1601,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                             labels: {
                                 boxWidth: 10,
                                 font: { size: 11 },
-                                filter: (item) => !item.text.includes('CI')
+                                filter: (item) => !item.text.includes('CI') && !(modelMode === 'SIR' && item.text.startsWith('E ('))
                             }
                         }
                     },
@@ -1685,6 +1719,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             document.getElementById('mode-sir').className = mode === 'SIR' ? 'px-2 py-0.5 rounded-md bg-white text-slate-800 shadow-sm' : 'px-2 py-0.5 rounded-md text-slate-500';
             document.getElementById('mode-seir').className = mode === 'SEIR' ? 'px-2 py-0.5 rounded-md bg-white text-slate-800 shadow-sm' : 'px-2 py-0.5 rounded-md text-slate-500';
             document.getElementById('legend-E').classList.toggle('hidden', mode !== 'SEIR');
+            document.getElementById('seir-note').classList.toggle('hidden', mode !== 'SEIR');
             sirChart.data.datasets[1].hidden = (mode !== 'SEIR');
             resetSimulation();
         }
@@ -1916,10 +1951,10 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
             const gamma = parseFloat(document.getElementById('param-gamma').value);
             const k = parseInt(document.getElementById('param-k').value, 10);
             const strategy = document.getElementById('strategy-select').value;
-            const trials = 200;
+            const trials = 100;
             const banner = document.getElementById('mc-result-banner');
             const textEl = document.getElementById('mc-result-text');
-            textEl.textContent = 'Đang gọi API /simulate (200 lần)...';
+            textEl.textContent = 'Đang gọi API /simulate (100 lần)...';
             banner.classList.remove('hidden');
 
             try {
@@ -1961,7 +1996,7 @@ def simulate_sir(G: nx.Graph, beta=0.3, gamma=0.2, vaccinated=None, seed=42):
                 sirChart.data.datasets[6].hidden = false;
                 sirChart.update();
 
-                showToast('Hoàn thành Monte Carlo 200 lần từ API!');
+                showToast('Hoàn thành Monte Carlo 100 lần từ API!');
             } catch (err) {
                 textEl.textContent = `Lỗi gọi API /simulate: ${err.message}`;
                 showToast('Không gọi được API /simulate');
