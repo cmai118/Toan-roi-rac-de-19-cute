@@ -44,3 +44,13 @@ def test_web_lean_api_va_tab_nhieu_lop() -> None:
     assert "fetch('/simulate/multilayer'" in html
     assert 'id="tab-4"' in html
     assert 'id="tab-btn-4"' in html
+
+
+def test_web_do_thi_3d_va_2d() -> None:
+    html = client.get("/").text
+    assert 'id="btn-view-3d"' in html
+    assert 'id="btn-view-2d"' in html
+    assert 'id="btn-auto-rotate"' in html
+    assert "function setViewMode(" in html
+    assert "function toggleAutoRotate(" in html
+    assert "function computeForceLayout(" in html
