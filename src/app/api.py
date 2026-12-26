@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import math
-from functools import lru_cache
-from pathlib import Path
 from typing import Literal
 
 import numpy as np
@@ -11,7 +9,7 @@ from numpy.typing import NDArray
 from pydantic import BaseModel, Field, model_validator
 
 from app.chi_so import tinh_chi_so_mang
-from app.mang_that import chuyen_sang_mang, doc_canh_tu_van_ban, doc_danh_sach_canh
+from app.mang_that import doc_canh_tu_van_ban
 from core.dinh_cat import chon_dinh_cat_va_bo_sung
 from core.kieu import Mang
 from core.mang import sinh_ba, sinh_er, sinh_ws
@@ -25,8 +23,7 @@ from core.trung_gian import tinh_do_trung_gian
 
 router = APIRouter()
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-LoaiMang = Literal["ER", "WS", "BA", "HOSPITAL"]
+LoaiMang = Literal["ER", "WS", "BA"]
 MoHinh = Literal["SIR", "SEIR"]
 ChienLuocApi = Literal[
     "none",
@@ -48,9 +45,6 @@ class CauHinhMang(BaseModel):
 
     @model_validator(mode="after")
     def kiem_tra_tham_so(self) -> CauHinhMang:
-        if self.loai == "HOSPITAL":
-            self.n = _tai_mang_benh_vien().so_dinh
-            return self
         if self.loai == "BA" and self.n < self.m + 1:
             raise ValueError("Mang BA yeu cau n >= m + 1")
         if self.loai == "WS" and (self.k_ws % 2 != 0 or self.k_ws >= self.n):
@@ -169,16 +163,7 @@ class KetQuaDanhSachCanh(BaseModel):
     kich_thuoc_thanh_phan_lon_nhat: int
 
 
-@lru_cache(maxsize=1)
-def _tai_mang_benh_vien() -> Mang:
-    duong_dan = ROOT_DIR / "data" / "sociopatterns_hospital.txt"
-    du_lieu = doc_danh_sach_canh(duong_dan, cot_u=1, cot_v=2)
-    return chuyen_sang_mang(du_lieu)
-
-
 def _sinh_mang(cau_hinh: CauHinhMang) -> Mang:
-    if cau_hinh.loai == "HOSPITAL":
-        return _tai_mang_benh_vien()
     if cau_hinh.loai == "ER":
         return sinh_er(cau_hinh.n, cau_hinh.p, cau_hinh.seed)
     if cau_hinh.loai == "WS":

@@ -167,28 +167,3 @@ def test_api_edgelist_hop_le_va_loi() -> None:
     assert (
         client.post("/network/edgelist", json={"noi_dung": "1\n"}).status_code == 422
     )
-
-
-def test_api_mang_that_hospital() -> None:
-    res_net = client.post("/network", json={"loai": "HOSPITAL"})
-    assert res_net.status_code == 200
-    data_net = res_net.json()
-    assert data_net["so_dinh"] == 75
-    assert data_net["so_canh"] == 1139
-
-    res_sim = client.post(
-        "/simulate",
-        json={
-            "mang": {"loai": "HOSPITAL"},
-            "beta": 0.15,
-            "gamma": 0.25,
-            "chien_luoc": "degree",
-            "k": 8,
-            "so_lan_chay": 10,
-            "seed": 42,
-        },
-    )
-    assert res_sim.status_code == 200
-    data_sim = res_sim.json()
-    assert data_sim["so_da_tiem"] == 8
-    assert data_sim["tong_nhiem_tb"] > 0
